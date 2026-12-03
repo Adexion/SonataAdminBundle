@@ -16,6 +16,7 @@ namespace Sonata\AdminBundle\DependencyInjection;
 use Sonata\AdminBundle\Admin\Pool;
 use Sonata\AdminBundle\DependencyInjection\Compiler\ExtensionCompilerPass;
 use Sonata\AdminBundle\Security\Acl\Permission\AdminPermissionMap;
+use Sonata\AdminBundle\Twig\IconRuntime;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
@@ -42,13 +43,14 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  *     dropdown_number_groups_per_colums: int,
  *     form_type: 'standard'|'horizontal',
  *     html5_validate: bool,
+ *     icon_prefixes: list<string>,
  *     js_debug: bool,
  *     list_action_button_content: 'text'|'icon'|'all',
  *     lock_protection: bool,
  *     logo_content: 'text'|'icon'|'all',
  *     mosaic_background: string,
  *     pager_links: int|null,
- *     skin: 'skin-black'|'skin-black-light'|'skin-blue'|'skin-blue-light'|'skin-green'|'skin-green-light'|'skin-purple'|'skin-purple-light'|'skin-red'|'skin-red-light'|'skin-yellow'|'skin-yellow-light',
+ *     skin: 'skin-black'|'skin-black-light'|'skin-blue'|'skin-blue-light'|'skin-green'|'skin-green-light'|'skin-purple'|'skin-purple-light'|'skin-red'|'skin-red-light'|'skin-yellow'|'skin-yellow-light'|null,
  *     sort_admins: bool,
  *     use_bootlint: bool,
  *     use_icheck: bool,
@@ -121,7 +123,7 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  *         admin_permissions: list<string>,
  *         information: array<string, list<string>>,
  *         object_permissions: list<string>,
- *         handler: string,
+ *         handler: string|null,
  *         role_admin: string,
  *         role_super_admin: string,
  *     },
@@ -197,7 +199,14 @@ final class Configuration implements ConfigurationInterface
                     ->fixXmlConfig('admin_permission')
                     ->fixXmlConfig('object_permission')
                     ->children()
-                        ->scalarNode('handler')->defaultValue('sonata.admin.security.handler.noop')->end()
+                        // NEXT_MAJOR: Change the default value to 'sonata.admin.security.handler.role'.
+                        ->scalarNode('handler')
+                            ->defaultNull()
+                            ->info(
+                                'Not setting it is deprecated. It falls back to "sonata.admin.security.handler.noop",'
+                                .' which grants every action to everybody passing the firewall.'
+                            )
+                        ->end()
                         ->arrayNode('information')
                             ->useAttributeAsKey('id')
                             ->prototype('array')
@@ -307,7 +316,9 @@ final class Configuration implements ConfigurationInterface
                                 'skin-red-light',
                                 'skin-yellow',
                                 'skin-yellow-light',
+                                null,
                             ])
+                            ->info('AdminLTE skin. Set it to null to not load any skin stylesheet, e.g. when a custom theme brings its own styles.')
                         ->end()
                         ->booleanNode('use_select2')->defaultTrue()->end()
                         ->booleanNode('use_icheck')->defaultTrue()->end()
@@ -359,6 +370,17 @@ final class Configuration implements ConfigurationInterface
                         ->scalarNode('default_icon')
                             ->defaultValue('fas fa-folder')
                             ->info('Icon used for admin services if one isn\'t provided.')
+                        ->end()
+                        ->arrayNode('icon_prefixes')
+                            ->info('CSS classes an icon may start with. Replace the list to use another icon set, e.g. ["bi"] for Bootstrap Icons; the icons the bundle uses by default (e.g. "default_icon") are Font Awesome icons.')
+                            ->scalarPrototype()
+                                ->cannotBeEmpty()
+                                ->validate()
+                                    ->ifTrue(static fn (mixed $prefix): bool => !\is_string($prefix) || 1 === preg_match('/\s/', $prefix))
+                                    ->thenInvalid('An icon prefix must be a single CSS class, %s given.')
+                                ->end()
+                            ->end()
+                            ->defaultValue(IconRuntime::DEFAULT_PREFIXES)
                         ->end()
                         ->integerNode('dropdown_number_groups_per_colums')->defaultValue(2)->end()
                         ->enumNode('logo_content')
@@ -485,6 +507,9 @@ final class Configuration implements ConfigurationInterface
                                                 ->scalarNode('admin')->end()
                                                 ->scalarNode('label')->end()
                                                 ->scalarNode('route')->end()
+                                                ->scalarNode('icon')
+                                                    ->info('Icon of the menu item, like the icon of a group: CSS classes (e.g. "fas fa-edit") or HTML')
+                                                ->end()
                                                 ->arrayNode('roles')
                                                     ->prototype('scalar')
                                                         ->info('Roles which will see the route in the menu')
