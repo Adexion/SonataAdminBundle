@@ -23,6 +23,20 @@ export default class extends Controller {
 
   connect() {
     this.snapshotValue = this.snapshot;
+
+    // Until the user interacts with the page, any change of the form data is made by
+    // scripts (late initialized widgets, browser autofill, extensions, ...), not by the
+    // user. Refreshing the snapshot right before the first user interaction prevents
+    // these changes from triggering the confirmation.
+    window.addEventListener('pointerdown', this.refreshSnapshot, true);
+    window.addEventListener('keydown', this.refreshSnapshot, true);
+    // Interactions inside an iframe (e.g. a WYSIWYG editor) are not dispatched to this
+    // window, but moving the focus into the iframe blurs it.
+    window.addEventListener('blur', this.refreshSnapshot);
+  }
+
+  disconnect() {
+    this.stopRefreshingSnapshot();
   }
 
   skip() {
@@ -36,6 +50,22 @@ export default class extends Controller {
       event.returnValue = message;
       return message;
     }
+  }
+
+  refreshSnapshot = (event) => {
+    // Ignore events dispatched by scripts, only real user interactions count.
+    if (!event.isTrusted) {
+      return;
+    }
+
+    this.snapshotValue = this.snapshot;
+    this.stopRefreshingSnapshot();
+  };
+
+  stopRefreshingSnapshot() {
+    window.removeEventListener('pointerdown', this.refreshSnapshot, true);
+    window.removeEventListener('keydown', this.refreshSnapshot, true);
+    window.removeEventListener('blur', this.refreshSnapshot);
   }
 
   get shouldConfirm() {

@@ -13,9 +13,11 @@ declare(strict_types=1);
 
 namespace Sonata\AdminBundle\Tests\DependencyInjection;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sonata\AdminBundle\DependencyInjection\Configuration;
 use Sonata\AdminBundle\Tests\Fixtures\Controller\FooAdminController;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Exception\InvalidTypeException;
 use Symfony\Component\Config\Definition\Processor;
 
@@ -36,6 +38,63 @@ final class ConfigurationTest extends TestCase
         static::assertSame('SonataAdminBundle', $config['options']['default_label_catalogue']);
         static::assertNull($config['options']['default_translation_domain']);
         static::assertSame('fas fa-folder', $config['options']['default_icon']);
+        static::assertSame(['fa', 'fas', 'far', 'fab', 'fal', 'fad'], $config['options']['icon_prefixes']);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $configs
+     * @param list<string>               $expected
+     */
+    #[DataProvider('provideIconPrefixesCases')]
+    public function testIconPrefixes(array $configs, array $expected): void
+    {
+        $config = $this->process($configs);
+
+        static::assertIsArray($config['options']);
+        static::assertSame($expected, $config['options']['icon_prefixes']);
+    }
+
+    /**
+     * @return iterable<array{list<array<string, mixed>>, list<string>}>
+     */
+    public static function provideIconPrefixesCases(): iterable
+    {
+        yield 'replaces the default prefixes' => [
+            [['options' => ['icon_prefixes' => ['bi', 'fa-solid']]]],
+            ['bi', 'fa-solid'],
+        ];
+
+        yield 'allows only HTML icons' => [
+            [['options' => ['icon_prefixes' => []]]],
+            [],
+        ];
+
+        yield 'merges several configurations' => [
+            [['options' => ['icon_prefixes' => ['bi']]], ['options' => ['icon_prefixes' => ['fa-solid']]]],
+            ['bi', 'fa-solid'],
+        ];
+    }
+
+    #[DataProvider('provideInvalidIconPrefixCases')]
+    public function testInvalidIconPrefix(string $prefix): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process([[
+            'options' => [
+                'icon_prefixes' => [$prefix],
+            ],
+        ]]);
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function provideInvalidIconPrefixCases(): iterable
+    {
+        yield [''];
+        yield ['bi bi-house'];
+        yield ['bi '];
     }
 
     public function testBreadcrumbsChildRouteDefaultsToShow(): void
@@ -106,7 +165,7 @@ final class ConfigurationTest extends TestCase
         static::assertIsArray($config['dashboard']);
         static::assertIsArray($config['dashboard']['blocks']);
         static::assertIsArray($config['dashboard']['blocks'][0]);
-        static::assertSame($config['dashboard']['blocks'][0]['roles'], ['ROLE_ADMIN']);
+        static::assertSame(['ROLE_ADMIN'], $config['dashboard']['blocks'][0]['roles']);
     }
 
     public function testDashboardGroups(): void
@@ -142,43 +201,72 @@ final class ConfigurationTest extends TestCase
         static::assertIsArray($config['dashboard']['groups']['bar']['items']);
         static::assertCount(4, $config['dashboard']['groups']['bar']['items']);
         static::assertSame(
-            $config['dashboard']['groups']['bar']['items'][0],
             [
                 'admin' => 'item1',
                 'roles' => [],
                 'route_params' => [],
                 'route_absolute' => false,
-            ]
+            ],
+            $config['dashboard']['groups']['bar']['items'][0]
         );
         static::assertSame(
-            $config['dashboard']['groups']['bar']['items'][1],
             [
                 'admin' => 'item2',
                 'roles' => [],
                 'route_params' => [],
                 'route_absolute' => false,
-            ]
+            ],
+            $config['dashboard']['groups']['bar']['items'][1]
         );
         static::assertSame(
-            $config['dashboard']['groups']['bar']['items'][2],
             [
                 'label' => 'fooLabel',
                 'route' => 'fooRoute',
                 'route_params' => ['bar' => 'foo'],
                 'route_absolute' => true,
                 'roles' => [],
-            ]
+            ],
+            $config['dashboard']['groups']['bar']['items'][2]
         );
         static::assertSame(
-            $config['dashboard']['groups']['bar']['items'][3],
             [
                 'label' => 'barLabel',
                 'route' => 'barRoute',
                 'roles' => [],
                 'route_params' => [],
                 'route_absolute' => false,
-            ]
+            ],
+            $config['dashboard']['groups']['bar']['items'][3]
         );
+    }
+
+    public function testDashboardGroupItemsWithIcons(): void
+    {
+        $config = $this->process([[
+            'dashboard' => [
+                'groups' => [
+                    'bar' => [
+                        'items' => [
+                            ['admin' => 'item1', 'icon' => 'fas fa-newspaper'],
+                            ['label' => 'fooLabel', 'route' => 'fooRoute', 'icon' => '<i class="fas fa-blog"></i>'],
+                            'item2',
+                        ],
+                    ],
+                ],
+            ],
+        ]]);
+
+        static::assertIsArray($config['dashboard']);
+        static::assertIsArray($config['dashboard']['groups']);
+        static::assertIsArray($config['dashboard']['groups']['bar']);
+        $items = $config['dashboard']['groups']['bar']['items'];
+        static::assertIsArray($items);
+        static::assertSame(
+            ['admin' => 'item1', 'icon' => 'fas fa-newspaper', 'roles' => [], 'route_params' => [], 'route_absolute' => false],
+            $items[0]
+        );
+        static::assertSame('<i class="fas fa-blog"></i>', $items[1]['icon']);
+        static::assertArrayNotHasKey('icon', $items[2]);
     }
 
     public function testDashboardGroupsWithNoRoute(): void
@@ -226,6 +314,8 @@ final class ConfigurationTest extends TestCase
         $config = $this->process([[]]);
 
         static::assertIsArray($config['security']);
+        // NEXT_MAJOR: Expect 'sonata.admin.security.handler.role'.
+        static::assertNull($config['security']['handler']);
         static::assertSame('ROLE_SONATA_ADMIN', $config['security']['role_admin']);
         static::assertSame('ROLE_SUPER_ADMIN', $config['security']['role_super_admin']);
     }

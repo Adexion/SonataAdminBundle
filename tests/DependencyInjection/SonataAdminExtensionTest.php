@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Sonata\AdminBundle\Tests\DependencyInjection;
 
 use Matthias\SymfonyDependencyInjectionTest\PhpUnit\AbstractExtensionTestCase;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Sonata\AdminBundle\Admin\BreadcrumbsBuilderInterface;
 use Sonata\AdminBundle\Admin\Pool;
 use Sonata\AdminBundle\Bridge\Exporter\AdminExporter;
@@ -107,7 +108,25 @@ final class SonataAdminExtensionTest extends AbstractExtensionTestCase
         self::assertContainerBuilderHasParameter('sonata.admin.configuration.default_label_catalogue');
         self::assertContainerBuilderHasParameter('sonata.admin.configuration.default_translation_domain');
         self::assertContainerBuilderHasParameter('sonata.admin.configuration.default_icon');
+        self::assertContainerBuilderHasParameter('sonata.admin.configuration.icon_prefixes', ['fa', 'fas', 'far', 'fab', 'fal', 'fad']);
         self::assertContainerBuilderHasParameter('sonata.admin.configuration.default_controller');
+    }
+
+    public function testIconPrefixesArePassedToTheIconRuntime(): void
+    {
+        $this->container->setParameter('kernel.bundles', []);
+        $this->load([
+            'options' => [
+                'icon_prefixes' => ['bi'],
+            ],
+        ]);
+
+        self::assertContainerBuilderHasParameter('sonata.admin.configuration.icon_prefixes', ['bi']);
+        self::assertContainerBuilderHasServiceDefinitionWithArgument(
+            'sonata.admin.twig.icon_runtime',
+            0,
+            '%sonata.admin.configuration.icon_prefixes%'
+        );
     }
 
     public function testExtraStylesheetsGetAdded(): void
@@ -422,6 +441,24 @@ final class SonataAdminExtensionTest extends AbstractExtensionTestCase
         static::assertSame('skin-black', $skin);
     }
 
+    public function testSetNullSkin(): void
+    {
+        $this->container->setParameter('kernel.bundles', []);
+        $this->load([
+            'options' => [
+                'skin' => null,
+            ],
+        ]);
+
+        $options = $this->container->getDefinition('sonata.admin.configuration')->getArgument(2);
+        static::assertIsArray($options);
+
+        $stylesheets = $options['stylesheets'];
+        static::assertSame($this->defaultConfiguration['assets']['stylesheets'], $stylesheets);
+
+        static::assertNull($options['skin']);
+    }
+
     public function testSetInvalidSkin(): void
     {
         $this->expectException(InvalidConfigurationException::class);
@@ -447,9 +484,45 @@ final class SonataAdminExtensionTest extends AbstractExtensionTestCase
         static::assertTrue($autoconfiguredInstancesOf[AuditReaderInterface::class]->hasTag(AddAuditReadersCompilerPass::AUDIT_READER_TAG));
     }
 
+    // NEXT_MAJOR: Remove this test.
+    #[IgnoreDeprecations]
+    public function testNotSettingTheSecurityHandlerIsDeprecated(): void
+    {
+        $this->expectUserDeprecationMessage(
+            'Not setting the "sonata_admin.security.handler" option is deprecated since'
+            .' sonata-project/admin-bundle 4.x. It falls back to "sonata.admin.security.handler.noop", which'
+            .' grants every admin action to everybody passing the firewall, and will default to'
+            .' "sonata.admin.security.handler.role" in 5.0. Set the option explicitly to keep the current behavior.'
+        );
+
+        $this->container->setParameter('kernel.bundles', []);
+        $this->container->registerExtension(new SonataAdminExtension());
+        $this->container->loadFromExtension('sonata_admin', []);
+        $this->compile();
+
+        self::assertContainerBuilderHasAlias('sonata.admin.security.handler', 'sonata.admin.security.handler.noop');
+    }
+
+    public function testSecurityHandlerIsUsedWhenSet(): void
+    {
+        $this->load(['security' => ['handler' => 'sonata.admin.security.handler.role']]);
+
+        self::assertContainerBuilderHasAlias('sonata.admin.security.handler', 'sonata.admin.security.handler.role');
+    }
+
     protected function getContainerExtensions(): array
     {
         return [new SonataAdminExtension()];
+    }
+
+    /**
+     * NEXT_MAJOR: Remove this method, it only avoids the deprecation about the missing security handler.
+     *
+     * @return array<string, mixed>
+     */
+    protected function getMinimalConfiguration(): array
+    {
+        return ['security' => ['handler' => 'sonata.admin.security.handler.noop']];
     }
 
     /**
