@@ -24,10 +24,14 @@ file that was distributed with this source code.
 {% set _skin = sonata_config.getOption('skin') %}
 {% set _use_select2 = sonata_config.getOption('use_select2') %}
 {% set _use_icheck = sonata_config.getOption('use_icheck') %}
+{% set _themes = sonata_config.getOption('themes', []) %}
+{# The cookie is user input: only a configured theme name may reach the markup #}
+{% set _theme_cookie = app.request.cookies.get('sonata_theme') %}
+{% set _theme = _theme_cookie in _themes ? _theme_cookie : _themes|first %}
 
 <!DOCTYPE html>
 {# AdminLTE >= 4.2 follows the OS dark preference on its own; the admin theme is light-only #}
-<html data-lte-color-mode="off" {% block html_attributes %}class="no-js"{% endblock %}>
+<html data-lte-color-mode="off" {% if _themes %}data-sonata-theme="{{ _theme }}" {% if _theme == 'dark' %}data-bs-theme="dark" {% endif %}{% endif %}{% block html_attributes %}class="no-js"{% endblock %}>
     <head>
         {% block meta_tags %}
             <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -142,6 +146,27 @@ file that was distributed with this source code.
 
                     {% block sonata_top_nav_menu %}
                         <ul class="navbar-nav ms-auto">
+                            {% block sonata_top_nav_menu_theme_block %}
+                                {% if _themes|length > 1 %}
+                                    <li class="nav-item dropdown">
+                                        <a class="nav-link" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false"
+                                           title="{{ 'theme_switcher'|trans({}, 'SonataAdminBundle') }}">
+                                            <i class="fas fa-palette fa-fw" aria-hidden="true"></i>
+                                            <span class="visually-hidden">{{ 'theme_switcher'|trans({}, 'SonataAdminBundle') }}</span>
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            {% for theme in _themes %}
+                                                <li>
+                                                    <button type="button" class="dropdown-item{% if theme == _theme %} active{% endif %}"
+                                                            data-sonata-theme-choice="{{ theme }}">
+                                                        {{ ('theme_' ~ theme)|trans({}, 'SonataAdminBundle') }}
+                                                    </button>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </li>
+                                {% endif %}
+                            {% endblock %}
                             {% block sonata_top_nav_menu_add_block %}
                                 {% set addBlock = include(get_global_template('add_block')) %}
                                 {% if addBlock|trim is not empty %}
@@ -176,7 +201,7 @@ file that was distributed with this source code.
 
         {% block sonata_wrapper %}
             {% block sonata_left_side %}
-                <aside class="app-sidebar {% block admin_lte_skin_class %}bg-body-secondary{% endblock %} shadow" data-bs-theme="dark">
+                <aside class="app-sidebar {% block admin_lte_skin_class %}bg-body-secondary{% endblock %} shadow" data-bs-theme="{{ _theme == 'modern' ? 'light' : 'dark' }}">
                     {% block logo %}
                         <div class="sidebar-brand">
                             <a class="brand-link" href="{{ path('sonata_admin_dashboard') }}">

@@ -506,6 +506,22 @@
         <source>go_to_the_first_page</source>
         <target>Gehen Sie zur ersten Seite</target>
       </trans-unit>
+      <trans-unit id="theme_switcher">
+        <source>theme_switcher</source>
+        <target>Darstellung</target>
+      </trans-unit>
+      <trans-unit id="theme_default">
+        <source>theme_default</source>
+        <target>Klassisch</target>
+      </trans-unit>
+      <trans-unit id="theme_modern">
+        <source>theme_modern</source>
+        <target>Modern</target>
+      </trans-unit>
+      <trans-unit id="theme_dark">
+        <source>theme_dark</source>
+        <target>Dunkel</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

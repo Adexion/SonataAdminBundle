@@ -43,6 +43,7 @@ import 'masonry-layout';
 import './admin';
 import './treeview';
 import './sidebar';
+import './theme';
 import './base';
 
 import * as stimulus from '@hotwired/stimulus';

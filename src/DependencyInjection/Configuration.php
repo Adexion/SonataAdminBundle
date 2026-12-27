@@ -52,6 +52,7 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  *     pager_links: int|null,
  *     skin: 'skin-black'|'skin-black-light'|'skin-blue'|'skin-blue-light'|'skin-green'|'skin-green-light'|'skin-purple'|'skin-purple-light'|'skin-red'|'skin-red-light'|'skin-yellow'|'skin-yellow-light'|null,
  *     sort_admins: bool,
+ *     themes: list<'default'|'modern'|'dark'>,
  *     use_bootlint: bool,
  *     use_icheck: bool,
  *     use_select2: bool,
@@ -319,6 +320,10 @@ final class Configuration implements ConfigurationInterface
                                 null,
                             ])
                             ->info('AdminLTE skin. Set it to null to not load any skin stylesheet, e.g. when a custom theme brings its own styles.')
+                        ->end()
+                        ->arrayNode('themes')
+                            ->info('Themes offered in the top bar switcher, the first one is the default. Empty disables theming.')
+                            ->enumPrototype()->values(['default', 'modern', 'dark'])->end()
                         ->end()
                         ->booleanNode('use_select2')->defaultTrue()->end()
                         ->booleanNode('use_icheck')->defaultTrue()->end()

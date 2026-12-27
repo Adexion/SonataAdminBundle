@@ -97,6 +97,21 @@ final class ConfigurationTest extends TestCase
         yield ['bi '];
     }
 
+    public function testThemesAreDisabledByDefault(): void
+    {
+        $config = $this->process([]);
+
+        static::assertIsArray($config['options']);
+        static::assertSame([], $config['options']['themes']);
+    }
+
+    public function testUnknownThemeIsRejected(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process([['options' => ['themes' => ['default', 'neon']]]]);
+    }
+
     public function testBreadcrumbsChildRouteDefaultsToShow(): void
     {
         $config = $this->process([]);

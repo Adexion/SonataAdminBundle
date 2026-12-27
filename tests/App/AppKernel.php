@@ -136,6 +136,12 @@ final class AppKernel extends Kernel
         if ('role_security' === $this->environment) {
             $loader->load(\sprintf('%s/config/role_security.php', $this->getProjectDir()));
         }
+
+        if ('themes' === $this->environment) {
+            $containerBuilder->loadFromExtension('sonata_admin', [
+                'options' => ['themes' => ['default', 'modern', 'dark']],
+            ]);
+        }
     }
 
     private function getBaseDir(): string

@@ -88,6 +88,9 @@ Full Configuration Options
 
             # AdminLTE skin. Set it to null to not load any skin stylesheet, e.g. when a custom theme brings its own styles.
             skin: 'skin-black'
+            # Themes offered in the top bar switcher ('default', 'modern', 'dark'), the first
+            # one is the default. Empty (default) disables theming.
+            themes: []
             use_select2: true
             use_icheck: true
             use_bootlint: false

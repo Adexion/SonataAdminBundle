@@ -4,6 +4,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 ### Added
+- Optional theme switcher (`options.themes`: `default`, `modern`, `dark`), stored in the `sonata_theme` cookie; disabled by default
 - Bootstrap 5 support (upgraded from Bootstrap 3)
 - AdminLTE 4 support (upgraded from AdminLTE 2), requires Bootstrap 5
 - FontAwesome 6 support (upgraded from FontAwesome 4)
