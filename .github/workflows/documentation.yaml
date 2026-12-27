@@ -11,6 +11,7 @@ on:
         branches:
             - 4.x
             - 5.x
+            - claude/upgrade-sonata-admin-frontend-I91tj
     pull_request:
 
 permissions:
