@@ -1,7 +1,7 @@
 UPGRADE 4.x
 ===========
 
-UPGRADE FROM 4.42 (Unreleased — Bootstrap 5 frontend upgrade)
+UPGRADE FROM 4.46 (Unreleased — Bootstrap 5 frontend upgrade)
 =========================
 
 ## Frontend — Bootstrap 5 + AdminLTE 4
@@ -96,6 +96,24 @@ update the HTML structure to AdminLTE 4:
 
 The `admin_lte_skin_class` block previously set the body skin class (e.g. `skin-blue`).
 It now controls the sidebar background class (e.g. `bg-dark`).
+
+UPGRADE FROM 4.45 to 4.46
+=========================
+
+## Deprecated relying on the implicit noop security handler
+
+Not setting `sonata_admin.security.handler` is deprecated. It still falls back to
+`sonata.admin.security.handler.noop`, which grants every admin action to everybody passing the
+firewall, but the default value will change to `sonata.admin.security.handler.role` in 5.0.
+
+Set the option explicitly, also if you want to keep the current behavior:
+
+```yaml
+# config/packages/sonata_admin.yaml
+sonata_admin:
+    security:
+        handler: sonata.admin.security.handler.noop
+```
 
 UPGRADE FROM 4.41 to 4.42
 =========================

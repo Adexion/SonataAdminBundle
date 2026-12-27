@@ -250,6 +250,21 @@ class CRUDController extends AbstractController
                         'SonataAdminBundle'
                     )
                 );
+            } catch (LockException) {
+                // The object is locked, for example by an extension in preRemove(). That is not an
+                // error of the model manager, so nothing is logged.
+                if ($this->isXmlHttpRequest($request)) {
+                    return $this->renderJson(['result' => 'error'], Response::HTTP_OK, []);
+                }
+
+                $this->addFlash(
+                    'sonata_flash_error',
+                    $this->trans(
+                        'flash_delete_error',
+                        ['%name%' => $this->escapeHtml($objectName)],
+                        'SonataAdminBundle'
+                    )
+                );
             }
 
             return $this->redirectTo($request, $object);
@@ -677,6 +692,9 @@ class CRUDController extends AbstractController
     {
         $object = $this->assertObjectExists($request, true);
         \assert(null !== $object);
+
+        $this->checkParentChildAssociation($request, $object);
+
         $this->admin->checkAccess('history', $object);
 
         $objectId = $this->admin->getNormalizedIdentifier($object);
@@ -716,6 +734,9 @@ class CRUDController extends AbstractController
     {
         $object = $this->assertObjectExists($request, true);
         \assert(null !== $object);
+
+        $this->checkParentChildAssociation($request, $object);
+
         $this->admin->checkAccess('historyViewRevision', $object);
 
         $objectId = $this->admin->getNormalizedIdentifier($object);
@@ -764,10 +785,13 @@ class CRUDController extends AbstractController
      */
     public function historyCompareRevisionsAction(Request $request, string $baseRevision, string $compareRevision): Response
     {
-        $this->admin->checkAccess('historyCompareRevisions');
-
         $object = $this->assertObjectExists($request, true);
         \assert(null !== $object);
+
+        $this->checkParentChildAssociation($request, $object);
+
+        $this->admin->checkAccess('historyCompareRevisions', $object);
+
         $objectId = $this->admin->getNormalizedIdentifier($object);
         \assert(null !== $objectId);
 
@@ -870,6 +894,8 @@ class CRUDController extends AbstractController
 
         $object = $this->assertObjectExists($request, true);
         \assert(null !== $object);
+
+        $this->checkParentChildAssociation($request, $object);
 
         $this->admin->checkAccess('acl', $object);
 

@@ -172,7 +172,8 @@ file that was distributed with this source code.
                                                 <input class="form-check-input" type="checkbox" name="all_elements" id="{{ admin.uniqid }}_all_elements">
                                                 <label class="form-check-label" for="{{ admin.uniqid }}_all_elements">
                                                     {{ 'all_elements'|trans({}, 'SonataAdminBundle') }}
-                                                    ({{ admin.datagrid.pager.countResults() }})
+                                                    {# NEXT_MAJOR: Remove the `?? true` fallback, `PagerInterface::isDeterministic()` will be required. #}
+                                                    ({% if not (admin.datagrid.pager.isDeterministic ?? true) %}{{ 'list_results_count_prefix'|trans({}, 'SonataAdminBundle') }} {% endif %}{{ admin.datagrid.pager.countResults() }})
                                                 </label>
                                             </div>
 

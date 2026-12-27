@@ -19,11 +19,21 @@ Configuration options
     sonata_admin:
         security:
 
-            # the default value
+            # use this service if you want role based security
             handler: sonata.admin.security.handler.role
 
             # use this service if you want ACL
             handler: sonata.admin.security.handler.acl
+
+            # use this service if the firewall is the only protection you need,
+            # every admin action is granted to everybody passing it
+            handler: sonata.admin.security.handler.noop
+
+.. note::
+
+    If the ``handler`` option is not set, ``sonata.admin.security.handler.noop`` is used.
+    Relying on this is deprecated since sonata-project/admin-bundle 4.x, the default value
+    will change to ``sonata.admin.security.handler.role`` in 5.0.
 
 Full Configuration Options
 --------------------------
@@ -33,9 +43,9 @@ Full Configuration Options
     # Default configuration for extension with alias: "sonata_admin"
     sonata_admin:
         security:
-            handler: sonata.admin.security.handler.noop
+            handler: null # falls back to sonata.admin.security.handler.noop, see the note above
 
-            role_admin: ROLE_ADMIN
+            role_admin: ROLE_SONATA_ADMIN
             role_super_admin: ROLE_SUPER_ADMIN
 
             information:
@@ -75,6 +85,8 @@ Full Configuration Options
             sort_admins: false
             confirm_exit: true
             js_debug: false
+
+            # AdminLTE skin. Set it to null to not load any skin stylesheet, e.g. when a custom theme brings its own styles.
             skin: 'skin-black'
             use_select2: true
             use_icheck: true
@@ -86,6 +98,10 @@ Full Configuration Options
             default_group: default
             default_translation_domain: SonataAdminBundle
             default_icon: 'fas fa-folder'
+
+            # CSS classes an icon may start with. Replace the list to use another icon set, e.g. ['bi'] for Bootstrap Icons;
+            # the icons the bundle uses by default (e.g. default_icon) are Font Awesome icons.
+            icon_prefixes: ['fa', 'fas', 'far', 'fab', 'fal', 'fad']
             dropdown_number_groups_per_colums:  2
             logo_content: 'all' # One of "text"; "icon"; "all"
             list_action_button_content: 'all' # One of "text"; "icon"; "all"
@@ -105,6 +121,7 @@ Full Configuration Options
                         admin: ~
                         label: ~
                         route: ~
+                        icon: ~
                         route_params: []
                     roles: []
             blocks:

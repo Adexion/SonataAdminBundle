@@ -91,13 +91,15 @@ final class SonataAdminExtension extends Extension
 
         $javascript = $this->buildJavascripts($config);
 
-        $config['assets']['stylesheets'][] = [
-            'path' => \sprintf(
-                'bundles/sonataadmin/admin-lte-skins/%s.min.css',
-                $config['options']['skin']
-            ),
-            'package_name' => 'sonata_admin',
-        ];
+        if (null !== $config['options']['skin']) {
+            $config['assets']['stylesheets'][] = [
+                'path' => \sprintf(
+                    'bundles/sonataadmin/admin-lte-skins/%s.min.css',
+                    $config['options']['skin']
+                ),
+                'package_name' => 'sonata_admin',
+            ];
+        }
 
         $stylesheet = $this->buildStylesheets($config);
 
@@ -133,11 +135,25 @@ final class SonataAdminExtension extends Extension
         $container->setParameter('sonata.admin.configuration.default_label_catalogue', $config['options']['default_label_catalogue']);
         $container->setParameter('sonata.admin.configuration.default_translation_domain', $config['options']['default_translation_domain']);
         $container->setParameter('sonata.admin.configuration.default_icon', $config['options']['default_icon']);
+        $container->setParameter('sonata.admin.configuration.icon_prefixes', $config['options']['icon_prefixes']);
         $container->setParameter('sonata.admin.configuration.breadcrumbs', $config['breadcrumbs']);
 
         if (null !== $config['security']['acl_user_manager']) {
             $container->setAlias('sonata.admin.security.acl_user_manager', $config['security']['acl_user_manager']);
             $container->setAlias(AdminAclUserManagerInterface::class, 'sonata.admin.security.acl_user_manager');
+        }
+
+        // NEXT_MAJOR: Remove this block, the default value of the option will be used instead.
+        if (null === $config['security']['handler']) {
+            @trigger_error(
+                'Not setting the "sonata_admin.security.handler" option is deprecated since'
+                .' sonata-project/admin-bundle 4.x. It falls back to "sonata.admin.security.handler.noop", which'
+                .' grants every admin action to everybody passing the firewall, and will default to'
+                .' "sonata.admin.security.handler.role" in 5.0. Set the option explicitly to keep the current behavior.',
+                \E_USER_DEPRECATED
+            );
+
+            $config['security']['handler'] = 'sonata.admin.security.handler.noop';
         }
 
         $container->setAlias('sonata.admin.security.handler', $config['security']['handler']);

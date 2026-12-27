@@ -45,6 +45,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\PropertyAccess\Exception\UninitializedPropertyException;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface as RoutingUrlGeneratorInterface;
+use Symfony\Component\Security\Acl\Domain\ObjectIdentity;
 use Symfony\Component\Security\Acl\Model\DomainObjectInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
@@ -447,8 +448,19 @@ abstract class AbstractAdmin extends BaseAbstractAdmin implements AdminInterface
             $extension->preRemove($this, $object);
         }
 
-        $this->getSecurityHandler()->deleteObjectSecurity($this, $object);
-        $this->getModelManager()->delete($object);
+        $securityHandler = $this->getSecurityHandler();
+
+        // The security information is only removed once the object is really gone, so a failing delete
+        // (a foreign key constraint for example) keeps it.
+        if ($securityHandler instanceof AclSecurityHandlerInterface) {
+            // The ACL identity is built from the id, which Doctrine resets once the object is deleted.
+            $objectIdentity = ObjectIdentity::fromDomainObject($object);
+            $this->getModelManager()->delete($object);
+            $securityHandler->deleteAcl($objectIdentity);
+        } else {
+            $this->getModelManager()->delete($object);
+            $securityHandler->deleteObjectSecurity($this, $object);
+        }
 
         $this->postRemove($object);
         foreach ($this->getExtensions() as $extension) {
@@ -1568,7 +1580,7 @@ abstract class AbstractAdmin extends BaseAbstractAdmin implements AdminInterface
             );
         }
 
-        $objectRef = null !== $object ? \sprintf('/%s#%s', spl_object_hash($object), $this->id($object) ?? '') : '';
+        $objectRef = null !== $object ? \sprintf('/%d#%s', spl_object_id($object), $this->id($object) ?? '') : '';
         $key = md5(json_encode($name, \JSON_THROW_ON_ERROR).$objectRef);
 
         if (!\array_key_exists($key, $this->cacheIsGranted)) {
@@ -1662,7 +1674,7 @@ abstract class AbstractAdmin extends BaseAbstractAdmin implements AdminInterface
             $class = BCHelper::getClass($object);
         }
 
-        return \sprintf('%s:%s', $class, spl_object_hash($object));
+        return \sprintf('%s:%016x0000000000000000', $class, spl_object_id($object));
     }
 
     final public function supportsPreviewMode(): bool

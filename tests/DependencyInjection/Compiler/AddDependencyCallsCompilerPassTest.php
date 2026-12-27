@@ -37,6 +37,9 @@ use Symfony\Component\DependencyInjection\Reference;
 #[CoversMethod(AddDependencyCallsCompilerPass::class, 'process')]
 final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestCase
 {
+    // NEXT_MAJOR: Remove this constant, it only avoids the deprecation about the missing security handler.
+    private const SECURITY_CONFIG = ['security' => ['handler' => 'sonata.admin.security.handler.noop']];
+
     private SonataAdminExtension $extension;
 
     protected function setUp(): void
@@ -250,7 +253,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
         $config['options']['sort_admins'] = true;
         unset($config['dashboard']['groups']);
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
 
         $this->compile();
 
@@ -263,6 +266,61 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
 
         static::assertSame('sonata_group_one', $firstGroup['label'], 'second group in configuration, first in list');
         static::assertSame('1 Entry', $firstGroup['items'][0]['label'], 'second entry for group in configuration, first in list');
+    }
+
+    public function testProcessItemIconFromTheTag(): void
+    {
+        $this->setUpContainer();
+        $this->addAdminTagAttributes('sonata_post_admin', ['icon' => 'fas fa-folder', 'item_icon' => 'fas fa-pen']);
+
+        $this->extension->load([self::SECURITY_CONFIG], $this->container);
+        $this->compile();
+
+        $group = $this->getAdminGroups()['sonata_group_one'];
+        static::assertSame('fas fa-folder', $group['icon']);
+        $items = array_column($group['items'], null, 'admin');
+        static::assertSame('fas fa-pen', $items['sonata_post_admin']['icon']);
+        static::assertArrayNotHasKey('icon', $items['sonata_article_admin']);
+    }
+
+    public function testProcessTagIconStaysTheIconOfTheGroup(): void
+    {
+        $this->setUpContainer();
+        $this->addAdminTagAttributes('sonata_post_admin', ['icon' => 'fas fa-folder']);
+
+        $this->extension->load([self::SECURITY_CONFIG], $this->container);
+        $this->compile();
+
+        $group = $this->getAdminGroups()['sonata_group_one'];
+        static::assertSame('fas fa-folder', $group['icon']);
+        foreach ($group['items'] as $item) {
+            static::assertArrayNotHasKey('icon', $item);
+        }
+    }
+
+    public function testProcessItemIconFromTheConfiguration(): void
+    {
+        $this->setUpContainer();
+
+        $this->extension->load([self::SECURITY_CONFIG, [
+            'dashboard' => [
+                'groups' => [
+                    'sonata_group_one' => [
+                        'items' => [
+                            ['admin' => 'sonata_post_admin', 'icon' => 'fas fa-pen'],
+                            ['route' => 'blog_name', 'label' => 'Blog', 'icon' => 'fas fa-blog'],
+                            'sonata_article_admin',
+                        ],
+                    ],
+                ],
+            ],
+        ]], $this->container);
+        $this->compile();
+
+        $items = $this->getAdminGroups()['sonata_group_one']['items'];
+        static::assertSame('fas fa-pen', $items[0]['icon']);
+        static::assertSame('fas fa-blog', $items[1]['icon']);
+        static::assertArrayNotHasKey('icon', $items[2]);
     }
 
     public function testProcessGroupNameAsParameter(): void
@@ -280,7 +338,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
 
         $this->allowToResolveParameters();
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
         $this->compile();
 
         $adminGroups = $this->container->findDefinition('sonata.admin.pool')->getArgument(2);
@@ -355,7 +413,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
             'route_params' => ['articleId' => 3],
         ];
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('You can\'t use "on_top" option with multiple same name groups.');
@@ -387,7 +445,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
             'roles' => ['ROLE_ONE'],
         ];
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('You can\'t use "on_top" option with multiple same name groups.');
@@ -402,7 +460,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
         $config = $this->getConfig();
         $config['dashboard']['groups'] = [];
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
 
         $this->container
             ->register('sonata_report_one_admin')
@@ -422,7 +480,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
         $config = $this->getConfig();
         $config['dashboard']['groups'] = [];
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
 
         $this->container
             ->register('sonata_report_two_admin')
@@ -443,7 +501,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
         $config = $this->getConfig();
         $config['dashboard']['groups'] = [];
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
 
         $this->container
             ->register('sonata_document_one_admin')
@@ -472,7 +530,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
         $config = $this->getConfig();
         $config['dashboard']['groups'] = [];
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
 
         $this->container
             ->register('sonata_abstract_post_admin')
@@ -537,7 +595,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
             ->setClass(CustomAdmin::class)
             ->addTag(TaggedAdminInterface::ADMIN_TAG, ['model_class' => ReportTwo::class, 'group' => 'sonata_report_two_group', 'manager_type' => 'orm']);
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
 
         $this->compile();
 
@@ -559,7 +617,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
 
         $config = $this->getConfig();
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('The class Sonata\AdminBundle\Tests\DependencyInjection\Compiler\PostEntity has two admins sonata_post_admin and sonata_post_admin_2 with the "default" attribute set to true. Only one is allowed.');
@@ -578,7 +636,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
         $config = $this->getConfig();
         $config['dashboard']['groups'] = [];
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
 
         $priorities = [200, 100, 450, 3000, 620, 330];
         foreach ($priorities as $priority) {
@@ -611,7 +669,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
         $config = $this->getConfig();
         $config['dashboard']['groups'] = [];
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
 
         $this->container
             ->register('sonata_admin_1')
@@ -659,7 +717,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
         $config['options']['sort_admins'] = true;
         unset($config['dashboard']['groups']);
 
-        $this->extension->load([$config], $this->container);
+        $this->extension->load([self::SECURITY_CONFIG, $config], $this->container);
         $this->container->getDefinition('sonata.admin.pool')->setPublic(true);
 
         $this->compile();
@@ -720,6 +778,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
      * @return array<string, mixed>
      *
      * @phpstan-return array{
+     *     security: array{handler: string},
      *     dashboard: array{groups: array<string, array<string, mixed>>},
      *     default_admin_services: array{pager_type: string},
      *     templates: array{filter_theme: list<string>, form_theme: list<string>},
@@ -728,6 +787,7 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
     protected function getConfig(): array
     {
         return [
+            ...self::SECURITY_CONFIG,
             'dashboard' => [
                 'groups' => [
                     'sonata_group_one' => [
@@ -779,6 +839,28 @@ final class AddDependencyCallsCompilerPassTest extends AbstractCompilerPassTestC
     protected function registerCompilerPass(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new AddDependencyCallsCompilerPass());
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    private function addAdminTagAttributes(string $id, array $attributes): void
+    {
+        $definition = $this->container->getDefinition($id);
+        $tags = $definition->getTag(TaggedAdminInterface::ADMIN_TAG);
+        $definition->clearTag(TaggedAdminInterface::ADMIN_TAG);
+        $definition->addTag(TaggedAdminInterface::ADMIN_TAG, $attributes + $tags[0]);
+    }
+
+    /**
+     * @return array<string, array{icon: string, items: list<array<string, mixed>>}>
+     */
+    private function getAdminGroups(): array
+    {
+        $groups = $this->container->findDefinition('sonata.admin.pool')->getArgument(2);
+        static::assertIsArray($groups);
+
+        return $groups;
     }
 
     private function setUpContainer(): void
