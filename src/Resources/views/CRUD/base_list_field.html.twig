@@ -19,7 +19,8 @@ file that was distributed with this source code.
         and admin.hasAccess(route_name, route_name in ['show', 'edit'] ? object : null)
     %}
         <a class="sonata-link-identifier" href="{{ admin.generateObjectUrl(route_name, object, route_parameters) }}">
-            {%- block field %}
+            {#- trimmed: a space at the end of the link would let its chevron wrap alone -#}
+            {%- set _link_content %}{% block field %}
                 {% if field_description.option('collapse') is not null %}
                     {% set collapse = field_description.option('collapse') %}
                     <div class="sonata-readmore" {{ stimulus_controller('sonata-readmore', {
@@ -36,7 +37,8 @@ file that was distributed with this source code.
                 {% else %}
                     {{ value }}
                 {% endif %}
-            {% endblock -%}
+            {% endblock %}{% endset -%}
+            {{- _link_content|trim|raw -}}
         </a>
     {% else %}
         {% set is_editable = field_description.option('editable', false) and admin.hasAccess('edit', object) %}

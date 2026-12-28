@@ -221,3 +221,36 @@ td.sonata-ba-list-field-batch {
 .sonata-list-filter-field:has(.select2-allowclear) + button {
   display: none;
 }
+
+// Links to a record get a chevron, so they read as links without underline or blue text
+:is(
+    table.sonata-ba-list
+      td.sonata-ba-list-field:not(.sonata-ba-list-field-actions, .sonata-ba-list-field-batch),
+    .sonata-ba-view-container td,
+    .sonata-search-result-list
+  )
+  a[href]:not(.btn, .badge, [class*='text-'], :has(> img)) {
+  text-decoration: none;
+
+  // inline, not inline-block: the chevron must not wrap away from the last word
+  &::after {
+    color: var(--bs-primary);
+    content: '\f054';
+    font-family: 'Font Awesome 6 Free', sans-serif;
+    font-size: 0.7em;
+    font-weight: 900;
+    left: 0;
+    margin-left: 0.45em;
+    position: relative;
+    transition: left 0.15s;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--bs-primary);
+
+    &::after {
+      left: 3px;
+    }
+  }
+}

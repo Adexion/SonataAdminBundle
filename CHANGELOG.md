@@ -11,6 +11,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - Optional theme switcher (`options.themes`: `default`, `modern`, `dark`), stored in the `sonata_theme` cookie; disabled by default
 
 ### Changed
+- Links to records on lists, show pages and search results carry a chevron
 - Batch actions are a dropdown menu (a `batch_actions` override with a select box keeps the OK button)
 - Buttons of association fields are neutral, the header got a full screen toggle
 - Global search shows its results as list groups in an even grid, without Masonry

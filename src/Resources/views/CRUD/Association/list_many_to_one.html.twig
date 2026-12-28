@@ -22,9 +22,7 @@ file that was distributed with this source code.
             and field_description.associationadmin.hasAccess(route_name, value)
             and field_description.associationadmin.id(value) is not null
         %}
-            <a href="{{ field_description.associationadmin.generateObjectUrl(route_name, value, route_parameters) }}">
-                {{ value|render_relation_element(field_description) }}
-            </a>
+            <a href="{{ field_description.associationadmin.generateObjectUrl(route_name, value, route_parameters) }}">{{- value|render_relation_element(field_description) -}}</a>
         {% else %}
             {{ value|render_relation_element(field_description) }}
         {% endif %}
