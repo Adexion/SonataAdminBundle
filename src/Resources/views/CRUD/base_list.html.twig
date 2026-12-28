@@ -42,7 +42,7 @@ file that was distributed with this source code.
         {% endif %}
 
         {# Add a margin if no pager to prevent dropdown cropping on window #}
-        <div class="card card-primary card-outline mb-4"{% if admin.datagrid.pager.lastPage == 1 %} style="margin-bottom: 100px;"{% endif %}>
+        <div class="card card-primary card-outline mb-3"{% if admin.datagrid.pager.lastPage == 1 %} style="margin-bottom: 100px;"{% endif %}>
             <div class="card-body{% if datagrid_has_results %} table-responsive p-0{% endif %}">
                 {{ sonata_block_render_event('sonata.admin.list.table.top', { 'admin': admin }) }}
 
@@ -50,7 +50,7 @@ file that was distributed with this source code.
 
                 {% if datagrid_has_results %}
                     {% block table %}
-                        <table class="table table-bordered table-striped table-hover sonata-ba-list">
+                        <table class="table table-hover align-middle mb-0 sonata-ba-list">
                         {% block table_header %}
                             <thead>
                                 <tr class="sonata-ba-list-field-header">
@@ -114,8 +114,8 @@ file that was distributed with this source code.
                     {% endblock %}
                 {% else %}
                     {% block no_result_content %}
-                        <div class="d-flex align-items-center p-4 gap-3">
-                            <i class="fas fa-arrow-circle-right fa-2x text-info" aria-hidden="true"></i>
+                        <div class="d-flex flex-column align-items-center text-center text-body-secondary py-4 gap-2">
+                            <i class="fas fa-inbox fa-2x" aria-hidden="true"></i>
                             <div>
                                 <p class="mb-2 text-muted">{{ 'no_result'|trans({}, 'SonataAdminBundle') }}</p>
                                 <ul class="list-unstyled mb-0">
@@ -198,7 +198,7 @@ file that was distributed with this source code.
                                 <div class="ms-auto d-flex align-items-center gap-2">
                                     {% if admin.hasRoute('export') and admin.hasAccess('export') and export_formats|length %}
                                         <div class="btn-group">
-                                            <button type="button" class="btn btn-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                                                 <i class="fas fa-share-square" aria-hidden="true"></i>
                                                 {{ "label_export_download"|trans({}, "SonataAdminBundle") }}
                                             </button>
@@ -241,16 +241,14 @@ file that was distributed with this source code.
     {# NEXT_MAJOR: Remove |default(filter.option('show_filter')) #}
     {% set displayableFilters = admin.datagrid.filters|filter(filter => filter.showFilter|default(filter.option('show_filter')) is not same as (false)) %}
     {%- if displayableFilters|length %}
-        <ul class="navbar-nav ms-2" id="filter-list-{{ admin.uniqid() }}" {{ stimulus_controller('sonata-filter-list', {}, { 'active': 'active' }, { 'sonata-filter': '#filter-container-' ~ admin.uniqid() }) }}>
-
-            <li class="nav-item dropdown sonata-actions">
-                <a href="#" class="nav-link dropdown-toggle sonata-ba-action" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="dropdown sonata-actions" id="filter-list-{{ admin.uniqid() }}" {{ stimulus_controller('sonata-filter-list', {}, { 'active': 'active' }, { 'sonata-filter': '#filter-container-' ~ admin.uniqid() }) }}>
+            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle sonata-ba-action" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                     <i class="fas fa-filter" aria-hidden="true"></i>
                     {{ 'link_filters'|trans({}, 'SonataAdminBundle') }}
                     <span class="badge text-bg-primary" {{ stimulus_target('sonata-filter-list', 'counter') }}></span>
-                </a>
+            </button>
 
-                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-scrollable" role="menu">
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-scrollable">
                     {% for filter in displayableFilters %}
                         {# NEXT_MAJOR: Remove |default(filter.option('show_filter')) #}
                         {% set filterDisplayed = filter.isActive() or filter.showFilter|default(filter.option('show_filter')) is same as (true) %}
@@ -270,8 +268,7 @@ file that was distributed with this source code.
                         </li>
                     {% endfor %}
                 </ul>
-            </li>
-        </ul>
+        </div>
     {% endif -%}
 {% endblock %}
 
@@ -281,7 +278,7 @@ file that was distributed with this source code.
 
         <div class="col-12 sonata-filters-box"
              id="filter-container-{{ admin.uniqid() }}" {{ stimulus_controller('sonata-filter', { 'defaultValues': admin.defaultFilterParameters|json_encode }, {}, { 'sonata-filter-list': '#filter-list-' ~ admin.uniqid() }) }} {% if not admin.datagrid.hasDisplayableFilters %}hidden{% endif %}>
-            <div class="card card-primary card-outline mb-4">
+            <div class="card card-outline card-secondary mb-3">
                 <div class="card-body">
                     <form
                         class="sonata-filter-form {{ admin.isChild and 1 == admin.datagrid.filters|length ? 'd-none' : '' }}"
@@ -344,7 +341,7 @@ file that was distributed with this source code.
                                         <i class="fas fa-filter" aria-hidden="true"></i> {{ 'btn_filter'|trans({}, 'SonataAdminBundle') }}
                                     </button>
 
-                                    <a class="btn btn-secondary" href="{{ admin.generateUrl(action|default('list'), {filters: 'reset'}) }}">
+                                    <a class="btn btn-outline-secondary" href="{{ admin.generateUrl(action|default('list'), {filters: 'reset'}) }}">
                                         {{ 'link_reset_filter'|trans({}, 'SonataAdminBundle') }}
                                     </a>
                                 </div>

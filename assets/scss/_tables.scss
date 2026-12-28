@@ -1,0 +1,56 @@
+/*!
+ * Table styling adapted from byteworks/sonata-theme-bundle
+ * (c) 2026 Byteworks GmbH, MIT license: https://github.com/byteworks-ch/sonata-theme-bundle
+ */
+
+.table > thead > tr > th {
+  background-color: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  a {
+    color: inherit;
+  }
+}
+
+.sonata-ba-list > thead > tr > th,
+.sonata-ba-list > tbody > tr > td {
+  height: 3rem;
+  vertical-align: middle;
+}
+
+.sonata-ba-list th[class*='sonata-ba-list-field-header-order-'] > a {
+  text-decoration: none;
+  white-space: nowrap;
+
+  &::after {
+    content: '\f0dc';
+    font-family: 'Font Awesome 6 Free', sans-serif;
+    font-weight: 900;
+    margin-left: 0.35rem;
+    opacity: 0.6;
+  }
+}
+
+// The column the list is sorted by shows the direction instead of the neutral sort icon
+.sonata-ba-list
+  th.sonata-ba-list-field-order-active[class*='sonata-ba-list-field-header-order-']
+  > a::after {
+  color: var(--bs-primary);
+  opacity: 1;
+}
+
+.sonata-ba-list
+  th.sonata-ba-list-field-order-active.sonata-ba-list-field-header-order-asc
+  > a::after {
+  content: '\f0d8';
+}
+
+.sonata-ba-list
+  th.sonata-ba-list-field-order-active.sonata-ba-list-field-header-order-desc
+  > a::after {
+  content: '\f0d7';
+}

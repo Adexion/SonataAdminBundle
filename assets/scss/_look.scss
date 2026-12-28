@@ -1,0 +1,178 @@
+/*!
+ * Layout and component styling adapted from byteworks/sonata-theme-bundle
+ * (c) 2026 Byteworks GmbH, MIT license: https://github.com/byteworks-ch/sonata-theme-bundle
+ */
+
+// The tab menu in a row, the current entry as a button
+.sonata-toolbar .navbar-nav {
+  flex-flow: row wrap;
+  gap: 0.25rem;
+
+  .nav-link {
+    border-radius: var(--bs-border-radius);
+    padding: 0.375rem 0.75rem;
+  }
+
+  .nav-link:not(.active) {
+    color: var(--bs-link-color);
+  }
+
+  .nav-link.active {
+    background-color: var(--bs-primary);
+    color: #fff;
+  }
+
+  .dropdown-menu {
+    position: absolute;
+  }
+}
+
+// Sidebar: a shade darker than the page in the dark color mode, the search as a row like a menu entry
+.app-sidebar.bg-body-secondary[data-bs-theme='dark'] {
+  --bs-secondary-bg: #232427;
+  --bs-secondary-bg-rgb: 35, 36, 39;
+}
+
+.sonata-sidebar-search {
+  padding: 0.5rem;
+}
+
+.sonata-sidebar-search-field {
+  align-items: center;
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  display: flex;
+  height: 2.5rem;
+  overflow: hidden;
+  padding: 0 0.5rem;
+
+  &:focus-within {
+    border-color: var(--bs-primary-border-subtle);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--bs-primary) 25%, transparent);
+  }
+}
+
+.sonata-sidebar-search-button {
+  background: none;
+  border: 0;
+  color: var(--lte-sidebar-color);
+  flex: 0 0 1.5rem;
+  padding: 0;
+}
+
+.sonata-sidebar-search-input {
+  background: transparent;
+  border: 0;
+  color: var(--bs-body-color);
+  flex: 1 1 auto;
+  margin-left: 0.5rem;
+  min-width: 0;
+  outline: 0;
+  padding: 0;
+}
+
+.sidebar-mini.sidebar-collapse .app-sidebar:not(:hover) {
+  .sonata-sidebar-search-field {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  .sonata-sidebar-search-input {
+    visibility: hidden;
+  }
+}
+
+// Every group lies on a band of its own, so groups read as groups also in the collapsed sidebar
+.app-sidebar .sidebar-menu > .nav-item:has(> .nav-treeview) {
+  background-color: color-mix(in srgb, var(--bs-emphasis-color) 7%, transparent);
+  border-radius: var(--bs-border-radius);
+  margin-bottom: 0.375rem;
+
+  > .nav-link {
+    margin-bottom: 0;
+  }
+}
+
+// Page title and toolbar of the content header
+.sonata-page-title {
+  font-weight: 400;
+}
+
+// Cards: forms and lists nested in a tab card keep their own frame without a second shadow
+.card .card {
+  box-shadow: none;
+}
+
+.card-title {
+  font-size: 1.05rem;
+}
+
+// Actions: Sonata's button templates render their own link, so it takes its looks from Bootstrap here.
+// The single button comes first to keep selector specificity ascending.
+/* stylelint-disable scss/at-extend-no-missing-placeholder */
+.sonata-actions-single .sonata-action-element {
+  @extend .btn;
+  @extend .btn-sm;
+  @extend .btn-outline-secondary;
+}
+
+.sonata-actions .dropdown-menu .sonata-action-element {
+  @extend .dropdown-item;
+}
+/* stylelint-enable scss/at-extend-no-missing-placeholder */
+
+.sonata-ba-list-field-actions .btn-group {
+  flex-wrap: nowrap;
+}
+
+// Equally wide icons, so a narrow glyph does not make a narrower button
+.sonata-ba-list-field-actions .btn > i {
+  text-align: center;
+  width: 1.25em;
+}
+
+.dropdown-toggle::after {
+  vertical-align: middle;
+}
+
+th.sonata-ba-list-field-header-batch,
+td.sonata-ba-list-field-batch {
+  width: 1%;
+}
+
+.sonata-ba-list-row-selected > td {
+  --bs-table-bg-state: var(--bs-primary-bg-subtle);
+}
+
+// The filter dropdown shows which filters are displayed
+.sonata-toggle-filter .far::before {
+  content: '\f0c8';
+}
+
+.sonata-toggle-filter.active .far::before {
+  content: '\f14a';
+}
+
+.sonata-ba-view-table > tbody > tr > th {
+  font-weight: 600;
+}
+
+// Stat tiles keep the text color of their background in both color modes
+.small-box[class*='text-bg-'] {
+  h3,
+  p {
+    color: inherit;
+  }
+
+  > .small-box-footer {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+}

@@ -86,7 +86,7 @@ Full Configuration Options
             confirm_exit: true
             js_debug: false
 
-            # AdminLTE skin. Set it to null to not load any skin stylesheet, e.g. when a custom theme brings its own styles.
+            # Has no effect since AdminLTE 4, which ships no skins. Kept so existing configurations stay valid.
             skin: 'skin-black'
             # Themes offered in the top bar switcher ('default', 'modern', 'dark'), the first
             # one is the default. Empty (default) disables theming.

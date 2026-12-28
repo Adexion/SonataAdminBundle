@@ -41,7 +41,8 @@ file that was distributed with this source code.
         {% if has_tab %}
             {% set tab_prefix = 'tab_' ~ admin.uniqid ~ '_' ~ random() %}
             {% set tab_query_index = app.request.query.get('_tab', 0)|split("_")|last %}
-            <div>
+            <div class="card card-outline card-primary mb-3">
+                <div class="card-body">
                 <ul class="nav nav-tabs mb-3" role="tablist">
                     {% for name, show_tab in showtabs %}
                         {% set _tab_name = tab_prefix ~ '_' ~ loop.index %}
@@ -80,6 +81,7 @@ file that was distributed with this source code.
                         </div>
                     {% endfor %}
                 </div>
+                </div>
             </div>
         {% elseif showtabs['default'] is defined %}
             {% set groups = showtabs['default'].groups %}
@@ -98,7 +100,7 @@ file that was distributed with this source code.
                 {% set show_group = admin.showgroups[code] %}
 
                 <div class="{{ show_group.class|default('col-md-12') }} {{ no_padding|default(false) ? 'p-0' }}">
-                    <div class="{{ show_group.box_class }}">
+                    <div class="{{ show_group.box_class|replace({'box box-': 'card card-outline mb-3 card-'}) }}">
                         <div class="card-header">
                             <h4 class="card-title">
                                 {% block show_title %}

@@ -42,7 +42,8 @@
                     {% if has_tab %}
                         {% set tab_prefix = 'tab_' ~ admin.uniqid ~ '_' ~ random() %}
                         {% set tab_query_index = app.request.query.get('_tab', 0)|split("_")|last %}
-                        <div>
+                        <div class="card card-outline card-primary mb-3">
+                            <div class="card-body">
                             <ul class="nav nav-tabs mb-3" role="tablist">
                                 {% for name, form_tab in formtabs %}
                                     {% set _tab_name = tab_prefix ~ '_' ~ loop.index %}
@@ -86,6 +87,7 @@
                                     </div>
                                 {% endfor %}
                             </div>
+                            </div>
                             <input type="hidden" name="_tab" value="{{ app.request.query.get('_tab') }}" {{ stimulus_target('sonata-edit', 'tabStore') }}>
                         </div>
                     {% elseif formtabs['default'] is defined %}
@@ -101,22 +103,22 @@
             {{ form_rest(form) }}
 
             {% block formactions %}
-                <div class="sonata-ba-form-actions card-footer form-actions" {{ stimulus_target('sonata-sticky', 'action') }}>
+                <div class="sonata-ba-form-actions form-actions card card-body flex-row flex-wrap align-items-center gap-2 mb-3" {{ stimulus_target('sonata-sticky', 'action') }}>
                 {% block sonata_form_actions %}
                     {% if app.request.isxmlhttprequest %}
                         {% if objectId is not null %}
-                            <button type="submit" class="btn btn-success" name="btn_update"><i class="fas fa-save" aria-hidden="true"></i> {{ 'btn_update'|trans({}, 'SonataAdminBundle') }}</button>
+                            <button type="submit" class="btn btn-primary" name="btn_update"><i class="fas fa-save" aria-hidden="true"></i> {{ 'btn_update'|trans({}, 'SonataAdminBundle') }}</button>
                             {% if admin.hasRoute('delete') and admin.hasAccess('delete', object) %}
                                 {% block btn_delete %}
                                     {{ 'delete_or'|trans({}, 'SonataAdminBundle') }}
-                                    <a class="btn btn-danger" href="{{ admin.generateObjectUrl('delete', object) }}">
+                                    <a class="btn btn-outline-danger" href="{{ admin.generateObjectUrl('delete', object) }}">
                                         <i class="fas fa-minus-circle" aria-hidden="true"></i> {{ 'link_delete'|trans({}, 'SonataAdminBundle') }}
                                     </a>
                                 {% endblock %}
                             {% endif %}
                         {% else %}
                             {% block btn_create %}
-                                <button type="submit" class="btn btn-success" name="btn_create"><i class="fas fa-plus-circle" aria-hidden="true"></i> {{ 'btn_create'|trans({}, 'SonataAdminBundle') }}</button>
+                                <button type="submit" class="btn btn-primary" name="btn_create"><i class="fas fa-plus-circle" aria-hidden="true"></i> {{ 'btn_create'|trans({}, 'SonataAdminBundle') }}</button>
                             {% endblock %}
                         {% endif %}
                     {% else %}
@@ -130,12 +132,12 @@
                         {% endif %}
                         {% if objectId is not null %}
                             {% block btn_update_and_edit %}
-                                <button type="submit" class="btn btn-success" name="btn_update_and_edit"><i class="fas fa-save" aria-hidden="true"></i> {{ 'btn_update_and_edit_again'|trans({}, 'SonataAdminBundle') }}</button>
+                                <button type="submit" class="btn btn-primary" name="btn_update_and_edit"><i class="fas fa-save" aria-hidden="true"></i> {{ 'btn_update_and_edit_again'|trans({}, 'SonataAdminBundle') }}</button>
                             {% endblock %}
 
                             {% if admin.hasRoute('list') and admin.hasAccess('list') %}
                                 {% block btn_update_and_list %}
-                                    <button type="submit" class="btn btn-success" name="btn_update_and_list"><i class="fas fa-save"></i> <i class="fas fa-list" aria-hidden="true"></i> {{ 'btn_update_and_return_to_list'|trans({}, 'SonataAdminBundle') }}</button>
+                                    <button type="submit" class="btn btn-primary" name="btn_update_and_list"><i class="fas fa-save"></i> <i class="fas fa-list" aria-hidden="true"></i> {{ 'btn_update_and_return_to_list'|trans({}, 'SonataAdminBundle') }}</button>
                                 {% endblock %}
                             {% endif %}
 
@@ -145,22 +147,22 @@
 
                             {% if admin.isAclEnabled() and admin.hasRoute('acl') and admin.hasAccess('acl', object) %}
                                 {% block btn_acl %}
-                                    <a class="btn btn-info" href="{{ admin.generateObjectUrl('acl', object) }}"><i class="fas fa-users" aria-hidden="true"></i> {{ 'link_edit_acl'|trans({}, 'SonataAdminBundle') }}</a>
+                                    <a class="btn btn-outline-secondary" href="{{ admin.generateObjectUrl('acl', object) }}"><i class="fas fa-users" aria-hidden="true"></i> {{ 'link_edit_acl'|trans({}, 'SonataAdminBundle') }}</a>
                                 {% endblock %}
                             {% endif %}
                         {% else %}
                             {% if admin.hasroute('edit') and admin.hasAccess('edit') %}
                                 {% block btn_create_and_edit %}
-                                    <button class="btn btn-success" type="submit" name="btn_create_and_edit"><i class="fas fa-save" aria-hidden="true"></i> {{ 'btn_create_and_edit_again'|trans({}, 'SonataAdminBundle') }}</button>
+                                    <button class="btn btn-primary" type="submit" name="btn_create_and_edit"><i class="fas fa-save" aria-hidden="true"></i> {{ 'btn_create_and_edit_again'|trans({}, 'SonataAdminBundle') }}</button>
                                 {% endblock %}
                             {% endif %}
                             {% if admin.hasroute('list') and admin.hasAccess('list') %}
                                 {% block btn_create_and_list %}
-                                    <button type="submit" class="btn btn-success" name="btn_create_and_list"><i class="fas fa-save"></i> <i class="fas fa-list" aria-hidden="true"></i> {{ 'btn_create_and_return_to_list'|trans({}, 'SonataAdminBundle') }}</button>
+                                    <button type="submit" class="btn btn-primary" name="btn_create_and_list"><i class="fas fa-save"></i> <i class="fas fa-list" aria-hidden="true"></i> {{ 'btn_create_and_return_to_list'|trans({}, 'SonataAdminBundle') }}</button>
                                 {% endblock %}
                             {% endif %}
                             {% block btn_create_and_create %}
-                                <button class="btn btn-success" type="submit" name="btn_create_and_create"><i class="fas fa-plus-circle" aria-hidden="true"></i> {{ 'btn_create_and_create_a_new_one'|trans({}, 'SonataAdminBundle') }}</button>
+                                <button class="btn btn-primary" type="submit" name="btn_create_and_create"><i class="fas fa-plus-circle" aria-hidden="true"></i> {{ 'btn_create_and_create_a_new_one'|trans({}, 'SonataAdminBundle') }}</button>
                             {% endblock %}
                         {% endif %}
                     {% endif %}

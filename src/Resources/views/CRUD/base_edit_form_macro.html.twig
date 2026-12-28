@@ -5,7 +5,7 @@
         {% set form_group = admin.formgroups[code] %}
 
         <div class="{{ form_group.class|default('col-md-12') }}">
-            <div class="{{ form_group.box_class }}">
+            <div class="{{ form_group.box_class|replace({'box box-': 'card card-outline mb-3 card-'}) }}">
                 <div class="card-header">
                     <h4 class="card-title">
                         {% if form_group.translation_domain is defined and form_group.translation_domain is same as(false) %}

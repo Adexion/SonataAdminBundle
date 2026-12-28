@@ -13,7 +13,7 @@ file that was distributed with this source code.
     {% set button_content = sonata_config.getOption('list_action_button_content') %}
     <a
         href="{{ admin.generateObjectUrl('edit', object, actions.link_parameters|default([])) }}"
-        class="btn btn-sm btn-primary edit_link"
+        class="btn btn-sm btn-outline-primary edit_link"
         title="{{ 'action_edit'|trans({}, 'SonataAdminBundle') }}"
         data-bs-toggle="tooltip"
     >

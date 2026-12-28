@@ -5,6 +5,23 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 ## [Unreleased]
 ### Added
 - Optional theme switcher (`options.themes`: `default`, `modern`, `dark`), stored in the `sonata_theme` cookie; disabled by default
+
+### Changed
+- Look and page layout adapted from `byteworks/sonata-theme-bundle` (MIT): page title with breadcrumb and
+  toolbar above the content instead of the navbar in it (the breadcrumb left the header bar), outlined row,
+  toolbar and dashboard buttons, filter selection as a button, tabbed forms and show pages in a card, sidebar
+  search and group bands, neutral grays. Projects that override `standard_layout.html.twig` blocks or style
+  the old classes (`.navbar`, `.sidebar-form`, `.form-control-sidebar`, `btn-success` in edit forms) should check them.
+
+### Fixed
+- No request for the AdminLTE 2 skin stylesheet, which the build no longer ships; `options.skin` has no effect
+- Edit/show tab menu entries are Bootstrap 5 nav links instead of running into each other
+- White form group boxes, field descriptions and light buttons in the dark theme
+- "Add new", "List" and "Edit" modals of relation fields not opening
+- Blank footer bar on every page when the `sonata_footer` block is empty
+- List action buttons stacking the icon over the label, block icons hidden behind card titles, search
+  result columns without spacing and long values overflowing multiple select fields
+- Search results repeating their heading, stat tiles losing their text color in the dark theme
 - Bootstrap 5 support (upgraded from Bootstrap 3)
 - AdminLTE 4 support (upgraded from AdminLTE 2), requires Bootstrap 5
 - FontAwesome 6 support (upgraded from FontAwesome 4)

@@ -230,8 +230,11 @@
   --bs-card-spacer-x: 1rem;
   --bs-card-spacer-y: 1rem;
 
+  // Same reason: without it the fallback is white in the dark color mode too
+  --bs-card-bg: var(--bs-body-bg);
+
   background-clip: border-box;
-  background-color: var(--bs-card-bg, #fff);
+  background-color: var(--bs-card-bg);
   border: var(--bs-card-border-width, 1px) solid var(--bs-card-border-color, rgb(0 0 0 / 12.5%));
   border-radius: var(--bs-card-border-radius, 0.375rem);
   display: flex;
@@ -364,6 +367,12 @@
 
 .bg-yellow {
   background-color: #ffc107 !important;
+}
+
+// Light tiles need dark text also in the dark color mode
+.small-box.bg-yellow,
+.small-box.bg-aqua {
+  color: #000;
 }
 
 // ---------------------------------------------------------------------------

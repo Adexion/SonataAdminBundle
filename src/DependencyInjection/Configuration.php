@@ -319,7 +319,7 @@ final class Configuration implements ConfigurationInterface
                                 'skin-yellow-light',
                                 null,
                             ])
-                            ->info('AdminLTE skin. Set it to null to not load any skin stylesheet, e.g. when a custom theme brings its own styles.')
+                            ->info('Has no effect since AdminLTE 4, which ships no skins. Kept so existing configurations stay valid.')
                         ->end()
                         ->arrayNode('themes')
                             ->info('Themes offered in the top bar switcher, the first one is the default. Empty disables theming.')

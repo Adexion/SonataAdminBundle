@@ -13,6 +13,32 @@
 $primary: #3d6b99;
 $input-focus-border-color: #7da3c4;
 
+// The variables below follow byteworks/sonata-theme-bundle (c) 2026 Byteworks GmbH, MIT license
+// neutral grays instead of Bootstrap's bluish ones, anthracite in the dark color mode
+$body-tertiary-bg: #f6f6f7;
+$body-secondary-bg: #ececee;
+$border-color: #e3e3e6;
+$border-color-translucent: rgb(0 0 0 / 10%);
+$body-bg-dark: #2b2c2f;
+$body-tertiary-bg-dark: #323336;
+$body-secondary-bg-dark: #393a3e;
+$border-color-dark: #46474c;
+$border-color-translucent-dark: rgb(255 255 255 / 10%);
+$body-color-dark: #e1e2e5;
+
+// cards with a light frame, a soft shadow and a header without a fill
+$card-cap-bg: transparent;
+$lte-card-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+
+// tables without stripes, with fine lines
+$table-striped-bg-factor: 0;
+$table-border-color: var(--bs-border-color-translucent);
+
+// forms
+$form-label-font-weight: 600;
+$input-placeholder-color: var(--bs-tertiary-color);
+$font-family-sans-serif: 'Source Sans Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
 // AdminLTE 4 compiled from source; it imports the Bootstrap 5 SCSS (peer dependency)
 @import '~admin-lte/src/scss/adminlte';
 
@@ -51,6 +77,8 @@ $s2bs5-border-color: $gray-300;
 @import './tree';
 @import './flashmessage';
 @import './readmore';
+@import './tables';
+@import './look';
 @import './themes';
 
 // NEXT_MAJOR: Remove this import.

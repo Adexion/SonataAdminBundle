@@ -126,22 +126,6 @@ file that was distributed with this source code.
                                 <span class="visually-hidden">{{ 'toggle_navigation'|trans({}, 'SonataAdminBundle') }}</span>
                             </a>
                         </li>
-
-                        {% block sonata_breadcrumb %}
-                            {% if _breadcrumb is not empty or action is defined %}
-                                <li class="nav-item d-none d-sm-inline-block">
-                                    <ol class="breadcrumb my-0 ms-2">
-                                        {% if _breadcrumb is empty %}
-                                            {% if action is defined %}
-                                                {{ render_breadcrumbs(admin, action) }}
-                                            {% endif %}
-                                        {% else %}
-                                            {{ _breadcrumb|raw }}
-                                        {% endif %}
-                                    </ol>
-                                </li>
-                            {% endif %}
-                        {% endblock sonata_breadcrumb %}
                     </ul>
 
                     {% block sonata_top_nav_menu %}
@@ -221,19 +205,19 @@ file that was distributed with this source code.
                             {% block sonata_side_nav %}
                                 {% block sonata_sidebar_search %}
                                     {% if sonata_config.getOption('search') %}
-                                        <div class="sidebar-search-results">
-                                            <form action="{{ path('sonata_admin_search') }}" method="GET" class="sidebar-form" role="search">
-                                                <div class="input-group">
-                                                    <input type="text" name="q"
-                                                           value="{{ app.request.attributes.get('q', app.request.query.get('q', app.request.request.get('q'))) }}"
-                                                           class="form-control form-control-sidebar"
-                                                           placeholder="{{ 'search_placeholder'|trans({}, 'SonataAdminBundle') }}">
-                                                    <button class="btn btn-sidebar" type="submit">
-                                                        <i class="fas fa-search" aria-hidden="true"></i>
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
+                                        <form action="{{ path('sonata_admin_search') }}" method="GET" class="sonata-sidebar-search" role="search">
+                                            {# a row like a menu entry, so the icon stays in line in the collapsed sidebar #}
+                                            <div class="sonata-sidebar-search-field">
+                                                <button class="sonata-sidebar-search-button" type="submit" title="{{ 'search_placeholder'|trans({}, 'SonataAdminBundle') }}">
+                                                    <i class="fas fa-search" aria-hidden="true"></i>
+                                                    <span class="visually-hidden">{{ 'search_placeholder'|trans({}, 'SonataAdminBundle') }}</span>
+                                                </button>
+                                                <input type="search" name="q" class="sonata-sidebar-search-input"
+                                                       value="{{ app.request.attributes.get('q', app.request.query.get('q', app.request.request.get('q'))) }}"
+                                                       placeholder="{{ 'search_placeholder'|trans({}, 'SonataAdminBundle') }}"
+                                                       aria-label="{{ 'search_placeholder'|trans({}, 'SonataAdminBundle') }}">
+                                            </div>
+                                        </form>
                                     {% endif %}
                                 {% endblock sonata_sidebar_search %}
 
@@ -258,69 +242,85 @@ file that was distributed with this source code.
                     <div class="app-content-header">
                         <div class="container-fluid">
                             {% block sonata_page_content_header %}
-                                {% block sonata_page_content_nav %}
-                                    {% if _navbar_title is not empty
-                                      or _tab_menu is not empty
-                                      or _actions is not empty
-                                      or _list_filters_actions is not empty
-                                     %}
-                                        <nav class="navbar navbar-expand-lg bg-body-tertiary rounded mb-2" role="navigation" {{ stimulus_target('sonata-sticky', 'navbar') }}>
-                                            <div class="container-fluid">
-                                                {% block tab_menu_navbar_header %}
-                                                    {% if _navbar_title is not empty %}
-                                                        <span class="navbar-brand mb-0">{{ _navbar_title|raw }}</span>
-                                                    {% endif %}
-                                                {% endblock %}
-
-                                                <div class="navbar-collapse">
-                                                    {% if _tab_menu is not empty %}
-                                                        <div class="me-auto">
-                                                            {{ _tab_menu|raw }}
-                                                        </div>
-                                                    {% endif %}
-
-                                                    {% if admin is defined and action is defined and action == 'list' and admin.listModes|length > 1 %}
-                                                        <div class="btn-group">
-                                                            {% for mode, settings in admin.listModes %}
-                                                                <a href="{{ admin.generateUrl('list', app.request.query.all|merge({_list_mode: mode})) }}"
-                                                                   class="btn btn-outline-secondary btn-sm{% if admin.getListMode() == mode %} active{% endif %}">
-                                                                    {# NEXT_MAJOR: Remove the if and keep the else part #}
-                                                                    {% if settings.icon is not defined and settings.class is defined %}
-                                                                        {% deprecated 'Relying on the "class" setting is deprecated since sonata-project/admin-bundle 4.9, use the "icon" setting instead' %}
-                                                                        <i class="{{ settings.class }}" aria-hidden="true"></i>
-                                                                    {% else %}
-                                                                        {{ settings.icon|default('')|parse_icon }}
-                                                                    {% endif %}
-                                                                </a>
-                                                            {% endfor %}
-                                                        </div>
-                                                    {% endif %}
-
-                                                    {% block sonata_admin_content_actions_wrappers %}
-                                                        {% if _actions|replace({ '<li>': '', '</li>': '' })|trim is not empty %}
-                                                            <ul class="navbar-nav ms-auto">
-                                                            {% if _actions|split('</a>')|length > 2 %}
-                                                                <li class="nav-item dropdown sonata-actions">
-                                                                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                                                                        {{ 'link_actions'|trans({}, 'SonataAdminBundle') }}
-                                                                    </a>
-                                                                    <ul class="dropdown-menu dropdown-menu-end" role="menu">
-                                                                        {{ _actions|raw }}
-                                                                    </ul>
-                                                                </li>
-                                                            {% else %}
-                                                                {{ _actions|raw }}
-                                                            {% endif %}
-                                                            </ul>
+                                <div class="row align-items-center g-2">
+                                    <div class="col-sm">
+                                        {% block tab_menu_navbar_header %}
+                                            {% set _heading = _navbar_title is not empty ? _navbar_title : _title %}
+                                            {% if _heading is empty and admin is defined and admin.label is not empty %}
+                                                {% set _heading = admin.label|trans({}, admin.translationDomain) %}
+                                            {% endif %}
+                                            {% if _heading is not empty %}
+                                                <h1 class="h3 mb-0 sonata-page-title">{{ _heading|raw }}</h1>
+                                            {% endif %}
+                                        {% endblock %}
+                                    </div>
+                                    <div class="col-sm-auto">
+                                        {% block sonata_breadcrumb %}
+                                            {% if _breadcrumb is not empty or action is defined %}
+                                                <ol class="breadcrumb float-sm-end mb-0">
+                                                    {% if _breadcrumb is empty %}
+                                                        {% if action is defined %}
+                                                            {{ render_breadcrumbs(admin, action) }}
                                                         {% endif %}
-                                                    {% endblock sonata_admin_content_actions_wrappers %}
-
-                                                    {% if _list_filters_actions is not empty %}
-                                                        {{ _list_filters_actions|raw }}
+                                                    {% else %}
+                                                        {{ _breadcrumb|raw }}
                                                     {% endif %}
-                                                </div>
+                                                </ol>
+                                            {% endif %}
+                                        {% endblock sonata_breadcrumb %}
+                                    </div>
+                                </div>
+
+                                {% block sonata_page_content_nav %}
+                                    {% set _has_list_modes = admin is defined and action is defined and action == 'list' and admin.listModes|length > 1 %}
+                                    {% if _tab_menu is not empty or _actions is not empty or _list_filters_actions is not empty or _has_list_modes %}
+                                        <div class="sonata-toolbar d-flex flex-wrap align-items-center gap-2 mt-2" {{ stimulus_target('sonata-sticky', 'navbar') }}>
+                                            <div class="me-auto">
+                                                {% if _tab_menu is not empty %}
+                                                    {{ _tab_menu|raw }}
+                                                {% endif %}
                                             </div>
-                                        </nav>
+
+                                            {% if _list_filters_actions is not empty %}
+                                                {{ _list_filters_actions|raw }}
+                                            {% endif %}
+
+                                            {% block sonata_admin_content_actions_wrappers %}
+                                                {% if _actions|replace({'<li>': '', '</li>': ''})|trim is not empty %}
+                                                    {% if _actions|split('</a>')|length > 2 %}
+                                                        <div class="dropdown sonata-actions">
+                                                            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                                                {{ 'link_actions'|trans({}, 'SonataAdminBundle') }}
+                                                            </button>
+                                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                                {{ _actions|raw }}
+                                                            </ul>
+                                                        </div>
+                                                    {% else %}
+                                                        <ul class="sonata-actions-single list-unstyled d-flex flex-wrap gap-1 mb-0">
+                                                            {{ _actions|raw }}
+                                                        </ul>
+                                                    {% endif %}
+                                                {% endif %}
+                                            {% endblock sonata_admin_content_actions_wrappers %}
+
+                                            {% if _has_list_modes %}
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    {% for mode, settings in admin.listModes %}
+                                                        <a href="{{ admin.generateUrl('list', app.request.query.all|merge({_list_mode: mode})) }}"
+                                                           class="btn btn-outline-secondary{% if admin.getListMode() == mode %} active{% endif %}">
+                                                            {# NEXT_MAJOR: Remove the if and keep the else part #}
+                                                            {% if settings.icon is not defined and settings.class is defined %}
+                                                                {% deprecated 'Relying on the "class" setting is deprecated since sonata-project/admin-bundle 4.9, use the "icon" setting instead' %}
+                                                                <i class="{{ settings.class }}" aria-hidden="true"></i>
+                                                            {% else %}
+                                                                {{ settings.icon|default('')|parse_icon }}
+                                                            {% endif %}
+                                                        </a>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
                                     {% endif %}
                                 {% endblock sonata_page_content_nav %}
                             {% endblock sonata_page_content_header %}
@@ -369,12 +369,18 @@ file that was distributed with this source code.
             </main>
         {% endblock sonata_wrapper %}
 
-        <footer class="app-footer">
-            <div class="float-end d-none d-sm-inline">
-                {% block sonata_footer %}
-                {% endblock %}
-            </div>
-        </footer>
+        {# captured first, so an empty footer does not leave a blank bar on every page #}
+        {% set _footer %}
+            {% block sonata_footer %}
+            {% endblock %}
+        {% endset %}
+        {% if _footer|trim is not empty %}
+            <footer class="app-footer">
+                <div class="float-end d-none d-sm-inline">
+                    {{ _footer }}
+                </div>
+            </footer>
+        {% endif %}
     </div>
 
     </body>

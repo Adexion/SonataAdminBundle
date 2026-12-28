@@ -158,7 +158,7 @@ final class SonataAdminExtensionTest extends AbstractExtensionTestCase
 
         $stylesheets = $options['stylesheets'];
         static::assertSame(
-            array_merge($this->getDefaultStylesheets(), $extraStylesheetsNormalized),
+            array_merge($this->defaultConfiguration['assets']['stylesheets'], $extraStylesheetsNormalized),
             $stylesheets
         );
     }
@@ -397,7 +397,7 @@ final class SonataAdminExtensionTest extends AbstractExtensionTestCase
         static::assertIsArray($options);
 
         $stylesheets = $options['stylesheets'];
-        static::assertSame($this->getDefaultStylesheets(), $stylesheets);
+        static::assertSame($this->defaultConfiguration['assets']['stylesheets'], $stylesheets);
 
         $skin = $options['skin'];
         static::assertSame('skin-black', $skin);
@@ -416,7 +416,7 @@ final class SonataAdminExtensionTest extends AbstractExtensionTestCase
         static::assertIsArray($options);
 
         $stylesheets = $options['stylesheets'];
-        static::assertSame($this->getDefaultStylesheets('skin-blue'), $stylesheets);
+        static::assertSame($this->defaultConfiguration['assets']['stylesheets'], $stylesheets);
 
         $skin = $options['skin'];
         static::assertSame('skin-blue', $skin);
@@ -435,7 +435,7 @@ final class SonataAdminExtensionTest extends AbstractExtensionTestCase
         static::assertIsArray($options);
 
         $stylesheets = $options['stylesheets'];
-        static::assertSame($this->getDefaultStylesheets(), $stylesheets);
+        static::assertSame($this->defaultConfiguration['assets']['stylesheets'], $stylesheets);
 
         $skin = $options['skin'];
         static::assertSame('skin-black', $skin);
@@ -523,33 +523,5 @@ final class SonataAdminExtensionTest extends AbstractExtensionTestCase
     protected function getMinimalConfiguration(): array
     {
         return ['security' => ['handler' => 'sonata.admin.security.handler.noop']];
-    }
-
-    /**
-     * @return list<SonataAdminAsset>
-     */
-    private function getDefaultStylesheets(?string $skin = 'skin-black'): array
-    {
-        $this->load([
-            'options' => [
-                'skin' => $skin,
-            ],
-        ]);
-
-        $options = $this->container->getDefinition('sonata.admin.configuration')->getArgument(2);
-        static::assertIsArray($options);
-
-        $skin = $options['skin'];
-
-        $defaultStylesheets = $this->defaultConfiguration['assets']['stylesheets'];
-        $defaultStylesheets[] = [
-            'path' => \sprintf(
-                'bundles/sonataadmin/admin-lte-skins/%s.min.css',
-                $skin
-            ),
-            'package_name' => 'sonata_admin',
-        ];
-
-        return $defaultStylesheets;
     }
 }

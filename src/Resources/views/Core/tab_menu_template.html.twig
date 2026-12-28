@@ -49,6 +49,13 @@
         {%- set childrenClasses = childrenClasses|merge(['dropdown-menu']) %}
     {%- endif %}
 
+{# Bootstrap 5 styles only top level entries marked as nav items and links #}
+    {%- set nav_link_classes = [] %}
+    {%- if item.level == 1 %}
+        {%- set nav_link_classes = options.currentClass in classes ? ['nav-link', 'active'] : ['nav-link'] %}
+        {%- set classes = classes|merge(['nav-item']) %}
+    {%- endif %}
+
 {# putting classes together #}
     {%- if classes is not empty %}
         {%- set attributes = attributes|merge({'class': classes|join(' ')}) %}
@@ -84,7 +91,8 @@
 
 {% block linkElement %}
     {% import "knp_menu.html.twig" as macros %}
-    <a href="{{ item.uri }}"{{ macros.attributes(item.linkAttributes) }}>
+    {%- set link_classes = nav_link_classes|merge([item.linkAttribute('class')])|join(' ')|trim %}
+    <a href="{{ item.uri }}"{{ macros.attributes(item.linkAttributes|merge({'class': link_classes ?: null})) }}>
         {% if item.attribute('icon') is not empty %}
             {{ item.attribute('icon')|parse_icon }}
         {% endif %}
@@ -94,7 +102,8 @@
 
 {% block spanElement %}
     {% import "knp_menu.html.twig" as macros %}
-    <span {{ macros.attributes(item.labelAttributes) }}>
+    {%- set label_classes = nav_link_classes|merge([item.labelAttribute('class')])|join(' ')|trim %}
+    <span {{ macros.attributes(item.labelAttributes|merge({'class': label_classes ?: null})) }}>
         {% if item.attribute('icon') is not empty %}
             {{ item.attribute('icon')|parse_icon }}
         {% endif %}
@@ -105,7 +114,7 @@
 {% block dropdownElement %}
     {% import "knp_menu.html.twig" as macros %}
     {%- set classes = item.linkAttribute('class') is not empty ? [item.linkAttribute('class')] : [] %}
-    {%- set classes = classes|merge(['dropdown-toggle']) %}
+    {%- set classes = classes|merge(nav_link_classes)|merge(['dropdown-toggle']) %}
     {%- set attributes = item.linkAttributes %}
     {%- set attributes = attributes|merge({'class': classes|join(' ')}) %}
     {%- set attributes = attributes|merge({'data-bs-toggle': 'dropdown'}) %}

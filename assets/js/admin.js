@@ -19,9 +19,12 @@ const Admin = {
    * @param subject
    */
   setup_tooltips(subject) {
-    subject.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
-      Tooltip.getOrCreateInstance(el);
-    });
+    // Callers pass either a DOM node or, after AJAX requests, a jQuery object
+    jQuery(subject)
+      .find('[data-bs-toggle="tooltip"]')
+      .each((index, element) => {
+        Tooltip.getOrCreateInstance(element);
+      });
   },
   shared_setup(subject) {
     Admin.log('[core|shared_setup] Register services on', subject);

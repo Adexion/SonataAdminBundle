@@ -33,4 +33,12 @@ final class DashboardActionTest extends WebTestCase
 
         static::assertSame(Response::HTTP_OK, $client->getResponse()->getStatusCode());
     }
+
+    public function testEmptyFooterIsNotRendered(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request(Request::METHOD_GET, '/admin/dashboard');
+
+        static::assertCount(0, $crawler->filter('.app-footer'));
+    }
 }

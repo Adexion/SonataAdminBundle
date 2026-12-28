@@ -180,45 +180,6 @@ table.sonata-ba-list td a:not(.btn, [class*='text-'], .badge) {
 }
 
 /* sidebar menu styles */
-.sidebar-search {
-  padding: 15px;
-}
-
-.sidebar-search-results {
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
-  margin-bottom: 8px;
-  padding: 10px 15px;
-}
-
-/* sidebar search input — AdminLTE 4 removed form-control-sidebar/btn-sidebar; restyle manually */
-.form-control-sidebar {
-  background-color: rgb(255 255 255 / 10%);
-  border-color: rgb(255 255 255 / 15%);
-  color: #fff;
-
-  &::placeholder {
-    color: rgb(255 255 255 / 50%);
-  }
-
-  &:focus {
-    background-color: rgb(255 255 255 / 15%);
-    border-color: rgb(255 255 255 / 25%);
-    box-shadow: none;
-    color: #fff;
-  }
-}
-
-.btn-sidebar {
-  background-color: rgb(255 255 255 / 10%);
-  border-color: rgb(255 255 255 / 15%);
-  color: #fff;
-
-  &:hover {
-    background-color: rgb(255 255 255 / 20%);
-    color: #fff;
-  }
-}
-
 .sidebar-menu li.keep-open > .nav-treeview {
   display: block !important;
   height: auto !important;
@@ -239,9 +200,7 @@ table.sonata-ba-list {
 }
 
 td.sonata-ba-list-label {
-  color: #565656;
-  font-weight: bold;
-  text-align: end;
+  font-weight: 600;
   vertical-align: middle !important;
 }
 
@@ -346,32 +305,6 @@ div.sonata-filters-box .col-form-label {
 
   &.active i::before {
     content: '\f14a'; // fa-check-square
-  }
-}
-
-/* sonata action element - used as +Add / action links in navbar context */
-.sonata-action-element {
-  color: var(--bs-nav-link-color);
-  display: block;
-  padding: var(--bs-nav-link-padding-y) var(--bs-nav-link-padding-x);
-  text-decoration: none;
-
-  &:hover,
-  &:focus {
-    color: var(--bs-nav-link-hover-color);
-  }
-}
-
-/* when inside a dropdown menu */
-.dropdown-menu .sonata-action-element {
-  color: var(--bs-dropdown-link-color);
-  padding: var(--bs-dropdown-item-padding-y) var(--bs-dropdown-item-padding-x);
-  white-space: nowrap;
-
-  &:hover,
-  &:focus {
-    background-color: var(--bs-dropdown-link-hover-bg);
-    color: var(--bs-dropdown-link-hover-color);
   }
 }
 
