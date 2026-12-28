@@ -522,6 +522,14 @@
         <source>theme_dark</source>
         <target>Dunkel</target>
       </trans-unit>
+      <trans-unit id="batch_actions">
+          <source>batch_actions</source>
+          <target>Sammelaktionen</target>
+      </trans-unit>
+      <trans-unit id="toggle_fullscreen">
+          <source>toggle_fullscreen</source>
+          <target>Vollbild</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

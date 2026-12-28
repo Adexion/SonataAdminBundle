@@ -48,15 +48,15 @@ final class FormSonataModelListWidgetTest extends BaseWidgetTestCase
 
         if ($disabled) {
             static::assertStringContainsString('field-actions', $html);
-            static::assertStringContainsString('btn-warning', $html);
-            static::assertStringNotContainsString('btn-info', $html);
-            static::assertStringNotContainsString('btn-success', $html);
-            static::assertStringNotContainsString('btn-danger', $html);
+            static::assertStringContainsString('start_field_dialog_form_edit_', $html);
+            static::assertStringNotContainsString('start_field_dialog_form_list_', $html);
+            static::assertStringNotContainsString('start_field_dialog_form_add_', $html);
+            static::assertStringNotContainsString('remove_selected_element_', $html);
         } else {
             static::assertStringContainsString('field-actions', $html);
-            static::assertStringContainsString('btn-info', $html);
-            static::assertStringContainsString('btn-success', $html);
-            static::assertStringContainsString('btn-danger', $html);
+            static::assertStringContainsString('start_field_dialog_form_list_', $html);
+            static::assertStringContainsString('start_field_dialog_form_add_', $html);
+            static::assertStringContainsString('remove_selected_element_', $html);
         }
     }
 

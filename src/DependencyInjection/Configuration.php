@@ -41,6 +41,7 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
  *     default_translation_domain: string,
  *     default_label_catalogue: string,
  *     dropdown_number_groups_per_colums: int,
+ *     filter_position: 'panel'|'column',
  *     form_type: 'standard'|'horizontal',
  *     html5_validate: bool,
  *     icon_prefixes: list<string>,
@@ -324,6 +325,11 @@ final class Configuration implements ConfigurationInterface
                         ->arrayNode('themes')
                             ->info('Themes offered in the top bar switcher, the first one is the default. Empty disables theming.')
                             ->enumPrototype()->values(['default', 'modern', 'dark'])->end()
+                        ->end()
+                        ->enumNode('filter_position')
+                            ->info('Where list filters show: "panel" or "column" (under the column headers). A filter overrides it with its option "sonata_position".')
+                            ->values(['panel', 'column'])
+                            ->defaultValue('panel')
                         ->end()
                         ->booleanNode('use_select2')->defaultTrue()->end()
                         ->booleanNode('use_icheck')->defaultTrue()->end()

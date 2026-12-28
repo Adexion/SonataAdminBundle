@@ -4,9 +4,16 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 ### Added
+- List filters under the column headers: `options.filter_position: column` or the filter option
+  `sonata_position` (with `sonata_column`), adapted from `byteworks/sonata-theme-bundle` (MIT)
+
+### Added
 - Optional theme switcher (`options.themes`: `default`, `modern`, `dark`), stored in the `sonata_theme` cookie; disabled by default
 
 ### Changed
+- Batch actions are a dropdown menu (a `batch_actions` override with a select box keeps the OK button)
+- Buttons of association fields are neutral, the header got a full screen toggle
+- Global search shows its results as list groups in an even grid, without Masonry
 - Look and page layout adapted from `byteworks/sonata-theme-bundle` (MIT): page title with breadcrumb and
   toolbar above the content instead of the navbar in it (the breadcrumb left the header bar), outlined row,
   toolbar and dashboard buttons, filter selection as a button, tabbed forms and show pages in a card, sidebar

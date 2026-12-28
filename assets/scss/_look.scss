@@ -176,3 +176,48 @@ td.sonata-ba-list-field-batch {
     }
   }
 }
+
+// Filters under the column headers: small fields that take the width of their column
+.sonata-list-filters > td {
+  background-color: var(--bs-tertiary-bg);
+  font-weight: 400;
+  padding-bottom: 0.375rem;
+  padding-top: 0.375rem;
+  vertical-align: top;
+
+  .form-control,
+  .form-select,
+  .select2-container .select2-selection {
+    font-size: 0.875rem;
+    min-height: calc(1.5em + 0.5rem + 2px);
+    padding-bottom: 0.25rem;
+    padding-top: 0.25rem;
+  }
+
+  .select2-container {
+    min-width: 100%;
+  }
+}
+
+.sonata-list-filter {
+  align-items: center;
+  display: flex;
+}
+
+.sonata-list-filters .sonata-list-filter.is-active {
+  .form-control,
+  .form-select,
+  .select2-selection {
+    border-color: var(--bs-primary);
+  }
+}
+
+.sonata-list-filter-field {
+  flex: 1 1 auto;
+  min-width: 7rem;
+}
+
+// Select2 brings its own clear button when a select allows it
+.sonata-list-filter-field:has(.select2-allowclear) + button {
+  display: none;
+}

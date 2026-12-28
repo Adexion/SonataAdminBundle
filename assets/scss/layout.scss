@@ -87,22 +87,7 @@ th {
 }
 
 .sonata-search-result-list {
-  > li {
-    word-wrap: break-word;
-  }
-}
-
-.search-box-item {
-  padding: 0 0.5rem;
-
-  .matches {
-    overflow-x: auto;
-    white-space: nowrap;
-
-    > a.badge {
-      margin: 0 1px;
-    }
-  }
+  word-wrap: break-word;
 }
 
 td {

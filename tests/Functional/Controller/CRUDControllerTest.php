@@ -173,7 +173,7 @@ final class CRUDControllerTest extends WebTestCase
 
         static::assertSame(Response::HTTP_OK, $client->getResponse()->getStatusCode());
 
-        $csrfToken = $crawler->selectButton('OK')->form()->getValues()['_sonata_csrf_token'];
+        $csrfToken = $crawler->filter('input[name="_sonata_csrf_token"]')->attr('value');
 
         $client->request(
             Request::METHOD_POST,

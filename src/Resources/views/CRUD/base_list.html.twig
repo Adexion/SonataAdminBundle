@@ -32,6 +32,9 @@ file that was distributed with this source code.
 
 {# Define the variable out of the block to prevent error if someone is overriding the list_table and not the list_footer #}
 {% set datagrid_has_results = admin.datagrid.results|length > 0 %}
+{# filters under the column headers name the filter form in their attribute "form", as the table sits in the batch form #}
+{% set filter_form_id = 'filter-form-' ~ admin.uniqid %}
+{% set filter_placement = sonata_filter_placement(admin, app.request.isXmlHttpRequest) %}
 
 {% block list_table %}
     <div class="col-12">
@@ -99,6 +102,21 @@ file that was distributed with this source code.
                                         {% endif %}
                                     {% endfor %}
                                 </tr>
+                                {% if filter_placement.columns %}
+                                    {% form_theme form get_admin_template('filter', admin.code) %}
+                                    {% block list_filter_row %}
+                                        <tr class="sonata-list-filters" {{ stimulus_controller('sonata-list-filter', {'form': filter_form_id}) }} data-action="change->sonata-list-filter#change focusout->sonata-list-filter#leave keydown.enter->sonata-list-filter#enter">
+                                            {% for field_description in admin.list.getElements() %}
+                                                <td>
+                                                    {% set column_filter = filter_placement.columns[field_description.name] ?? null %}
+                                                    {% if column_filter and not form[column_filter.formName].children['value'].rendered %}
+                                                        {% include '@SonataAdmin/CRUD/list_filter.html.twig' with {'filter': column_filter} %}
+                                                    {% endif %}
+                                                </td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endblock %}
+                                {% endif %}
                             </thead>
                         {% endblock %}
 
@@ -167,8 +185,9 @@ file that was distributed with this source code.
                                                 {% endblock %}
                                             </script>
 
+                                        {% set _batch_actions %}
                                         {% block batch_actions %}
-                                            <div class="form-check">
+                                            <div class="form-check mb-0">
                                                 <input class="form-check-input" type="checkbox" name="all_elements" id="{{ admin.uniqid }}_all_elements">
                                                 <label class="form-check-label" for="{{ admin.uniqid }}_all_elements">
                                                     {{ 'all_elements'|trans({}, 'SonataAdminBundle') }}
@@ -177,20 +196,33 @@ file that was distributed with this source code.
                                                 </label>
                                             </div>
 
-                                            <select name="action" style="width: auto;" class="form-select form-select-sm">
-                                                {% for action, options in batchactions %}
-                                                    <option value="{{ action }}">
-                                                        {% if options.translation_domain is defined and options.translation_domain is same as(false) %}
-                                                            {{ options.label }}
-                                                        {% else %}
-                                                            {{ options.label|trans({}, options.translation_domain ?? admin.translationDomain) }}
-                                                        {% endif %}
-                                                    </option>
-                                                {% endfor %}
-                                            </select>
+                                            <div class="dropdown">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="fas fa-list-check" aria-hidden="true"></i>
+                                                    {{ 'batch_actions'|trans({}, 'SonataAdminBundle') }}
+                                                </button>
+                                                <ul class="dropdown-menu sonata-batch-actions">
+                                                    {% for action, options in batchactions %}
+                                                        <li>
+                                                            <button type="submit" name="action" value="{{ action }}" class="dropdown-item">
+                                                                {% if options.translation_domain is defined and options.translation_domain is same as(false) %}
+                                                                    {{ options.label }}
+                                                                {% else %}
+                                                                    {{ options.label|trans({}, options.translation_domain ?? admin.translationDomain) }}
+                                                                {% endif %}
+                                                            </button>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
                                         {% endblock %}
+                                        {% endset %}
+                                        {{ _batch_actions|raw }}
 
-                                            <input type="submit" class="btn btn-sm btn-primary" value="{{ 'btn_batch'|trans({}, 'SonataAdminBundle') }}">
+                                            {# a project that overrides batch_actions with a select box still needs the submit button #}
+                                            {% if '<select' in _batch_actions %}
+                                                <input type="submit" class="btn btn-sm btn-primary" value="{{ 'btn_batch'|trans({}, 'SonataAdminBundle') }}">
+                                            {% endif %}
                                         {% endblock %}
                                     {% endif %}
                                 </div>
@@ -239,7 +271,7 @@ file that was distributed with this source code.
 
 {% block list_filters_actions %}
     {# NEXT_MAJOR: Remove |default(filter.option('show_filter')) #}
-    {% set displayableFilters = admin.datagrid.filters|filter(filter => filter.showFilter|default(filter.option('show_filter')) is not same as (false)) %}
+    {% set displayableFilters = filter_placement.panel|filter(filter => filter.showFilter|default(filter.option('show_filter')) is not same as (false)) %}
     {%- if displayableFilters|length %}
         <div class="dropdown sonata-actions" id="filter-list-{{ admin.uniqid() }}" {{ stimulus_controller('sonata-filter-list', {}, { 'active': 'active' }, { 'sonata-filter': '#filter-container-' ~ admin.uniqid() }) }}>
             <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle sonata-ba-action" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
@@ -276,11 +308,14 @@ file that was distributed with this source code.
     {% if admin.datagrid.filters %}
         {% form_theme form get_admin_template('filter', admin.code) %}
 
+        {% set panel_filters = sonata_panel_filters(admin, filter_placement, form) %}
+        {% set panel_displayed = panel_filters|filter(filter => (filter.isActive() and filter.option('show_filter') is null) or filter.option('show_filter') is same as(true))|length > 0 %}
         <div class="col-12 sonata-filters-box"
-             id="filter-container-{{ admin.uniqid() }}" {{ stimulus_controller('sonata-filter', { 'defaultValues': admin.defaultFilterParameters|json_encode }, {}, { 'sonata-filter-list': '#filter-list-' ~ admin.uniqid() }) }} {% if not admin.datagrid.hasDisplayableFilters %}hidden{% endif %}>
+             id="filter-container-{{ admin.uniqid() }}" {{ stimulus_controller('sonata-filter', { 'defaultValues': admin.defaultFilterParameters|json_encode }, {}, { 'sonata-filter-list': '#filter-list-' ~ admin.uniqid() }) }} {% if not panel_displayed %}hidden{% endif %}>
             <div class="card card-outline card-secondary mb-3">
                 <div class="card-body">
                     <form
+                        id="{{ filter_form_id }}"
                         class="sonata-filter-form {{ admin.isChild and 1 == admin.datagrid.filters|length ? 'd-none' : '' }}"
                         action="{{ admin.generateUrl(action|default('list')) }}"
                         method="GET"
@@ -292,7 +327,7 @@ file that was distributed with this source code.
                         <div class="row">
                             <div class="col-sm-9">
                                 {% set withAdvancedFilter = false %}
-                                {% for filter in admin.datagrid.filters %}
+                                {% for filter in panel_filters %}
                                     {# NEXT_MAJOR: Remove |default(filter.option('show_filter')) #}
                                     {% set filterDisplayed = filter.isActive() or filter.showFilter|default(filter.option('show_filter')) is same as (true) %}
                                     {% set filterCanBeDisplayed = filter.option('show_filter') is not same as(false) %}

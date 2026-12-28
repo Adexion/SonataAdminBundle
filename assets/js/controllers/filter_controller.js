@@ -27,7 +27,11 @@ export default class extends Controller {
 
   prepareSubmit() {
     this.formElements
-      .filter((element) => element.closest('[hidden]'))
+      .filter((element) => {
+        // a hidden panel as a whole still holds the sort order and page size
+        const hidden = element.closest('[hidden]');
+        return hidden !== null && hidden !== this.element;
+      })
       .forEach((element) => controlReset(element));
 
     const defaults = convertQueryStringToObject(

@@ -17,34 +17,35 @@ file that was distributed with this source code.
     {% set current_page_results = has_results ? pager.currentPageResults : [] %}
     {% set visibility_class = 'sonata-search-result-' ~ (has_results ? 'show' : show_empty_boxes) %}
 
-    <div class="col-lg-4 col-md-6 search-box-item {{ visibility_class }}">
-        <div class="card mb-4 {{ visibility_class }}">
+    <div class="col search-box-item {{ visibility_class }}">
+        <div class="card card-outline card-{{ has_results ? 'primary' : 'secondary' }} {{ visibility_class }}">
             <div class="card-header {{ visibility_class }}">
-                {{ settings.icon|default('')|parse_icon }}
                 <h3 class="card-title">
+                    {{ settings.icon|default('')|parse_icon }}
                     {% if admin.label is not empty %}
                         {{ admin.label|trans({}, admin.translationdomain) }}
                     {% endif %}
                 </h3>
 
-                <div class="card-tools float-end d-flex align-items-center gap-1">
+                <div class="card-tools">
                     {% if has_results %}
                         <span class="badge text-bg-primary">{{ results_count }}</span>
                     {% elseif admin.hasRoute('create') and admin.hasAccess('create') %}
-                        <a href="{{ admin.generateUrl('create') }}" class="btn btn-sm btn-outline-secondary">
+                        <a href="{{ admin.generateUrl('create') }}" class="btn btn-tool" title="{{ 'link_add'|trans({}, 'SonataAdminBundle') }}">
                             <i class="fas fa-plus" aria-hidden="true"></i>
                         </a>
                     {% endif %}
                     {% if admin.hasRoute('list') and admin.hasAccess('list') %}
-                        <a href="{{ admin.generateUrl('list') }}" class="btn btn-sm btn-outline-secondary">
+                        <a href="{{ admin.generateUrl('list') }}" class="btn btn-tool" title="{{ 'link_list'|trans({}, 'SonataAdminBundle') }}">
                             <i class="fas fa-list" aria-hidden="true"></i>
                         </a>
                     {% endif %}
                 </div>
-
-                <div class="matches">
+            </div>
+            {% if filters is not empty %}
+                <div class="px-3 pt-2 d-flex flex-wrap gap-1 matches">
                     {% for name, filter in filters %}
-                        <a class="badge text-bg-primary text-decoration-none" href="{{ admin.generateUrl('list', {'filter': {(filter.formName): {'value': term}}}) }}">
+                        <a class="badge text-bg-secondary text-decoration-none" href="{{ admin.generateUrl('list', {'filter': {(filter.formName): {'value': term}}}) }}">
                             {% if filter.translationDomain is same as(false) %}
                                 {{ filter.label }}
                             {% else %}
@@ -53,28 +54,20 @@ file that was distributed with this source code.
                         </a>
                     {% endfor %}
                 </div>
-            </div>
+            {% endif %}
             {% if has_results %}
-                <div class="card-body p-0">
-                    <ul class="nav flex-column sonata-search-result-list">
-                        {% for result in current_page_results %}
-                            {% if admin.hasRoute(admin_route) and admin.hasAccess(admin_route, result) %}
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ admin.generateObjectUrl(admin_route, result) }}">
-                                        {{ admin.toString(result) }}
-                                    </a>
-                                </li>
-                            {% else %}
-                                <li class="nav-item"><span class="nav-link">{{ admin.toString(result) }}</span></li>
-                            {% endif %}
-                        {% endfor %}
-                    </ul>
+                <div class="list-group list-group-flush sonata-search-result-list mt-2">
+                    {% for result in current_page_results %}
+                        {% if admin.hasRoute(admin_route) and admin.hasAccess(admin_route, result) %}
+                            <a class="list-group-item list-group-item-action" href="{{ admin.generateObjectUrl(admin_route, result) }}">{{ admin.toString(result) }}</a>
+                        {% else %}
+                            <span class="list-group-item">{{ admin.toString(result) }}</span>
+                        {% endif %}
+                    {% endfor %}
                 </div>
             {% else %}
                 <div class="card-body">
-                    <p>
-                        <em>{{ 'no_results_found'|trans({}, 'SonataAdminBundle') }}</em>
-                    </p>
+                    <em class="text-body-secondary">{{ 'no_results_found'|trans({}, 'SonataAdminBundle') }}</em>
                 </div>
             {% endif %}
         </div>

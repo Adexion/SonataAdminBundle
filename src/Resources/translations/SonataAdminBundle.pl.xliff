@@ -522,6 +522,14 @@
         <source>theme_dark</source>
         <target>Ciemny</target>
       </trans-unit>
+      <trans-unit id="batch_actions">
+          <source>batch_actions</source>
+          <target>Akcje zbiorcze</target>
+      </trans-unit>
+      <trans-unit id="toggle_fullscreen">
+          <source>toggle_fullscreen</source>
+          <target>Pełny ekran</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

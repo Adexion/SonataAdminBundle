@@ -21,6 +21,7 @@ namespace Sonata\AdminBundle;
  *     default_icon: string,
  *     default_translation_domain: string,
  *     dropdown_number_groups_per_colums: int,
+ *     filter_position: 'panel'|'column',
  *     form_type: 'standard'|'horizontal',
  *     html5_validate: bool,
  *     icon_prefixes: list<string>,

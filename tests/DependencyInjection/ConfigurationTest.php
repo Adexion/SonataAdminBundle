@@ -103,6 +103,7 @@ final class ConfigurationTest extends TestCase
 
         static::assertIsArray($config['options']);
         static::assertSame([], $config['options']['themes']);
+        static::assertSame('panel', $config['options']['filter_position']);
     }
 
     public function testUnknownThemeIsRejected(): void

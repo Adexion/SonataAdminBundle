@@ -17,6 +17,7 @@ use Sonata\AdminBundle\Twig\BreadcrumbsRuntime;
 use Sonata\AdminBundle\Twig\CanonicalizeRuntime;
 use Sonata\AdminBundle\Twig\Extension\BreadcrumbsExtension;
 use Sonata\AdminBundle\Twig\Extension\CanonicalizeExtension;
+use Sonata\AdminBundle\Twig\Extension\FilterPlacementExtension;
 use Sonata\AdminBundle\Twig\Extension\GroupExtension;
 use Sonata\AdminBundle\Twig\Extension\IconExtension;
 use Sonata\AdminBundle\Twig\Extension\RenderElementExtension;
@@ -38,6 +39,12 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ->set('sonata.admin.twig.extension.x_editable_type_mapping', XEditableRuntime::FIELD_DESCRIPTION_MAPPING);
 
     $containerConfigurator->services()
+
+        ->set('sonata.admin.twig.filter_placement_extension', FilterPlacementExtension::class)
+            ->tag('twig.extension')
+            ->args([
+                service('sonata.admin.configuration'),
+            ])
 
         // NEXT_MAJOR: Remove the `args()` call.
         ->set('sonata.admin.twig.sonata_admin_extension', SonataAdminExtension::class)

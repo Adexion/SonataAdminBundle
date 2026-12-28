@@ -91,6 +91,9 @@ Full Configuration Options
             # Themes offered in the top bar switcher ('default', 'modern', 'dark'), the first
             # one is the default. Empty (default) disables theming.
             themes: []
+            # "panel" or "column": filters under the column headers. A filter can choose
+            # itself with the option "sonata_position", and "sonata_column" for another column
+            filter_position: panel
             use_select2: true
             use_icheck: true
             use_bootlint: false

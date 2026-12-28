@@ -1,0 +1,41 @@
+{#
+
+This file is part of the Sonata package.
+
+(c) Thomas Rabaix <thomas.rabaix@sonata-project.org>
+
+For the full copyright and license information, please view the LICENSE
+file that was distributed with this source code.
+
+Adapted from byteworks/sonata-theme-bundle (c) 2026 Byteworks GmbH, MIT license.
+
+#}
+
+{# A filter under its column header. The column names it, the label is its accessible name. #}
+{% set filter_form = form[filter.formName] %}
+{% set value = filter_form.children['value'] %}
+{% if filter.label is same as(false) %}
+    {% set label = null %}
+{% elseif filter.translationDomain is same as(false) %}
+    {% set label = filter.label %}
+{% else %}
+    {% set label = filter.label|trans(filter.option('label_translation_parameters', {}), filter.translationDomain ?? admin.translationDomain) %}
+{% endif %}
+<div class="sonata-list-filter{% if filter.isActive() %} is-active{% endif %}">
+    {# the operator chosen in the panel or in the URL is kept #}
+    {% if filter_form.children['type'] is defined %}
+        {% set operator = filter_form.children['type'] %}
+        <input type="hidden" name="{{ operator.vars.full_name }}" value="{{ operator.vars.value }}" form="{{ filter_form_id }}">
+        {% do operator.setRendered() %}
+    {% endif %}
+    <div class="sonata-list-filter-field">
+        {{ form_widget(value, {'attr': value.vars.attr|merge({'form': filter_form_id})|merge(label ? {'aria-label': label} : {})}) }}
+    </div>
+    {% if filter.isActive() %}
+        <button type="button" class="btn btn-sm btn-link text-body-secondary px-1" title="{{ 'link_reset_filter'|trans({}, 'SonataAdminBundle') }}"
+                {{ stimulus_action('sonata-list-filter', 'clear') }}>
+            <i class="fas fa-xmark" aria-hidden="true"></i>
+            <span class="visually-hidden">{{ 'link_reset_filter'|trans({}, 'SonataAdminBundle') }}</span>
+        </button>
+    {% endif %}
+</div>

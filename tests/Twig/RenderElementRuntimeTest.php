@@ -111,6 +111,7 @@ final class RenderElementRuntimeTest extends TestCase
             'default_icon' => '<i class="fas fa-folder"></i>',
             'default_translation_domain' => 'SonataAdminBundle',
             'dropdown_number_groups_per_colums' => 2,
+            'filter_position' => 'panel',
             'form_type' => 'standard',
             'html5_validate' => true,
             'icon_prefixes' => IconRuntime::DEFAULT_PREFIXES,

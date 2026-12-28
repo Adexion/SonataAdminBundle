@@ -16,7 +16,7 @@ file that was distributed with this source code.
 {% block content %}
     {% if query is defined and query is not same as(false) %}
         {% set count = 0 %}
-        <div class="row" data-masonry='{ "itemSelector": ".search-box-item" }'>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 align-items-start sonata-search-results">
         {% for group in groups %}
             {% set display = group.roles is empty or is_granted(sonata_config.getOption('role_super_admin')) or group.roles|filter(role => is_granted(role))|length > 0 %}
 

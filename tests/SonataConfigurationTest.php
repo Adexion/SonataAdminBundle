@@ -47,6 +47,7 @@ final class SonataConfigurationTest extends TestCase
             'sort_admins' => true,
             'stylesheets' => [],
             'themes' => [],
+            'filter_position' => 'panel',
             'use_bootlint' => false,
             'use_icheck' => true,
             'use_select2' => true,
