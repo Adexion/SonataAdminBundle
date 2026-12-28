@@ -229,8 +229,13 @@ td.sonata-ba-list-field-batch {
     .sonata-ba-view-container td,
     .sonata-search-result-list
   )
-  a[href]:not(.btn, .badge, [class*='text-'], :has(> img)) {
+  a[href]:not(.btn, .badge, [class*='text-'], :has(> img, > i, > svg)) {
   text-decoration: none;
+
+  // a project's list template may wrap the text in a block, which would push the chevron below it
+  > div {
+    display: inline;
+  }
 
   // inline, not inline-block: the chevron must not wrap away from the last word
   &::after {
@@ -253,4 +258,10 @@ td.sonata-ba-list-field-batch {
       left: 3px;
     }
   }
+}
+
+// the tab menu side of the toolbar takes the free space, so a full width widget there keeps its width
+.sonata-toolbar > .me-auto {
+  flex: 1 1 auto;
+  min-width: 0;
 }
