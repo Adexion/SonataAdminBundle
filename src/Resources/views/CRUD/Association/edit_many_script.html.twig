@@ -383,7 +383,7 @@ This code manages the many-to-[one|many] association field popup
                     if (jsonContent.title) {
                         content += '<div class="alert alert-danger alert-dismissible">'
                             + '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>'
-                            + jsonContent.title
+                            + jQuery('<div>').text(jsonContent.title).prop('innerHTML')
                             + '</div>';
                     }
 
@@ -409,7 +409,7 @@ This code manages the many-to-[one|many] association field popup
                         if (!field) {
                             content += '<div class="alert alert-danger alert-dismissible">'
                                 + '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>'
-                                + violation.title
+                                + jQuery('<div>').text(violation.title).prop('innerHTML')
                                 + '</div>';
 
                             return;
@@ -435,8 +435,10 @@ This code manages the many-to-[one|many] association field popup
                             formGroup.appendChild(errorWrapper);
                         }
 
+                        // The message is text, like in the form theme. It may contain the submitted value.
                         const errorItem = document.createElement('li');
-                        errorItem.innerHTML = `<i class="fas fa-exclamation-circle" aria-hidden="true"></i> ${violation.title}`;
+                        errorItem.innerHTML = '<i class="fas fa-exclamation-circle" aria-hidden="true"></i> ';
+                        errorItem.appendChild(document.createTextNode(violation.title));
 
                         errorList.appendChild(errorItem);
                     });
@@ -603,6 +605,13 @@ This code manages the many-to-[one|many] association field popup
                 dataType: 'html',
                 success: function(html) {
                     jQuery('#field_widget_{{ id }}').html(html);
+                },
+                error: function() {
+                    // For example without permission to see the description: show the selected id
+                    // instead of keeping the loading message forever.
+                    jQuery('#field_widget_{{ id }}').html(
+                        jQuery('<span class="inner-field-short-description"></span>').text(objectId)
+                    );
                 }
             });
 

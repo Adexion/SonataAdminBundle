@@ -136,11 +136,11 @@ EDIT         update an existing object
 HISTORY      access to the history of edition of an object
 DELETE       delete an existing object
 EXPORT       (for the native Sonata export links)
-**ALL**      **grants LIST, VIEW, CREATE, EDIT, DELETE and EXPORT**
+**ALL**      **grants every permission of the admin, also HISTORY and your own permissions**
 ==========   ======================================================
 
 Each permission is relative to an admin: if you try to get a list in ``FooAdmin`` (declared as ``app.admin.foo``
-service), Sonata will check if the user has the ``ROLE_APP_ADMIN_FOO_EDIT`` or ``ROLE_APP_ADMIN_FOO_ALL`` roles.
+service), Sonata will check if the user has the ``ROLE_APP_ADMIN_FOO_LIST`` or ``ROLE_APP_ADMIN_FOO_ALL`` roles.
 
 .. note::
 
@@ -228,7 +228,9 @@ Sonata checks those permissions for the action it handles internally.
 Of course you will have to recheck them in your own code.
 
 Yon can also create your own permissions, for example ``EMAIL``
-(which will turn into role ``ROLE_APP_ADMIN_FOO_EMAIL``).
+(which will turn into role ``ROLE_APP_ADMIN_FOO_EMAIL``). Keep in mind that
+``ROLE_APP_ADMIN_FOO_ALL`` grants them too, so give users the single roles if
+they should not get every permission of the admin.
 
 Going further
 ^^^^^^^^^^^^^
@@ -468,12 +470,15 @@ Vocabulary used for Access Control Lists:
 - **ACL:** a list of access rules, the Admin uses 2 types;
 - **Admin ACL:** created from the Security information of the Admin class
   for  each admin and shares the Access Control Entries that specify what
-  the  user can do (permissions) with the admin;
+  the  user can do (permissions) with the admin. The entries are stored in the
+  class scope of the Admin class, so admins that use the same PHP class share
+  them;
 - **Object ACL:** also created from the security information of the ``Admin``
   class however created for each object, it uses 2 scopes:
 
   - **Class-Scope:** the class scope contains the rules that are valid
-    for all object of a certain class;
+    for all object of a certain class. They belong to the model class, not to
+    the admin, so they also apply in other admins that manage the same model;
   - **Object-Scope:** specifies the owner;
 - **Sid:** Security identity, an ACL role for the Class-Scope ACL and the
   user for the Object-Scope ACL;
@@ -495,6 +500,15 @@ Vocabulary used for Access Control Lists:
 See the cookbook article "`Advanced ACL concepts
 <https://symfony.com/doc/current/cookbook/security/acl_advanced.html#pre-authorization-decisions>`_"
 for the meaning of the different permissions.
+
+.. note::
+
+    ACL permissions are not separated per admin. If two admins manage the same
+    model, a role that may edit objects in one of them may edit them in the
+    other one too, and admins that use the same PHP class also share their
+    admin permissions (``LIST``, ``CREATE``, ...). Use different model classes,
+    the role handler or your own voter if two admins of the same model need
+    different permissions.
 
 How is access granted?
 ^^^^^^^^^^^^^^^^^^^^^^
