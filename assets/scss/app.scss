@@ -12,6 +12,10 @@
 // overriding --bs-primary at runtime leaves buttons, pagination and focus rings blue.
 $primary: #3d6b99;
 $input-focus-border-color: #7da3c4;
+$info: $primary;
+$success: #2f7d5b;
+$danger: #b23b48;
+$warning: #e3a73b;
 
 // The variables below follow byteworks/sonata-theme-bundle (c) 2026 Byteworks GmbH, MIT license
 // neutral grays instead of Bootstrap's bluish ones, anthracite in the dark color mode

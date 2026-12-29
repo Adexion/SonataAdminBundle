@@ -199,9 +199,15 @@
   color: #fff;
 }
 
+// Biały tekst odznaki na żółtym tle ma kontrast ok. 2:1.
+.badge.bg-warning,
+.badge.bg-yellow {
+  color: #000;
+}
+
 .label-info {
   background-color: var(--bs-info);
-  color: #000;
+  color: #fff;
 }
 
 .label-primary {
@@ -304,11 +310,13 @@
 
 .bg-aqua,
 .bg-light-blue {
-  background-color: #17a2b8 !important;
+  background-color: var(--bs-info) !important;
+  color: #fff;
 }
 
 .bg-aqua-active {
-  background-color: #1291aa !important;
+  background-color: shade-color($info, 15%) !important;
+  color: #fff;
 }
 
 .bg-fuchsia {
@@ -366,12 +374,13 @@
 }
 
 .bg-yellow {
-  background-color: #ffc107 !important;
+  background-color: var(--bs-warning) !important;
+  color: #000;
 }
 
 // Light tiles need dark text also in the dark color mode
 .small-box.bg-yellow,
-.small-box.bg-aqua {
+.small-box.bg-warning {
   color: #000;
 }
 

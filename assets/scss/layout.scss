@@ -232,7 +232,7 @@ input[type='file'] {
 
 .table-striped tbody tr.sonata-ba-list-row-selected td,
 .table-striped tbody tr.sonata-ba-list-row-selected th {
-  background-color: #e3f7fe;
+  background-color: var(--bs-primary-bg-subtle);
 }
 
 .sonata-ba-view-container:nth-child(2n):hover {
@@ -305,7 +305,7 @@ legend.sonata-ba-fieldset-collapsed-description + .sonata-ba-collapsed-fields {
 }
 
 .noscript-warning {
-  background-color: #c70a0a;
+  background-color: var(--bs-danger);
   color: #fff;
   font-size: 14px;
   font-weight: bold;
