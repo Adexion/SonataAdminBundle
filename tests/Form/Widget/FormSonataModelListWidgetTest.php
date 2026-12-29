@@ -60,6 +60,20 @@ final class FormSonataModelListWidgetTest extends BaseWidgetTestCase
         }
     }
 
+    public function testEditButtonCarriesTheHookUsedByTheScript(): void
+    {
+        $form = $this->factory->create(ModelListType::class, null, [
+            'model_manager' => static::createStub(ModelManagerInterface::class),
+            'class' => \stdClass::class,
+        ]);
+
+        $script = file_get_contents(__DIR__.'/../../../src/Resources/views/CRUD/Association/edit_many_script.html.twig');
+
+        static::assertStringContainsString('sonata-ba-edit-button', $this->renderWidget($form->createView()));
+        static::assertIsString($script);
+        static::assertSame(2, substr_count($script, 'a.sonata-ba-edit-button'));
+    }
+
     protected function getEnvironment(): Environment
     {
         $environment = parent::getEnvironment();

@@ -56,6 +56,16 @@ html {
   }
 }
 
+/* same border-box height as .sidebar-brand, so both bottom borders form one line */
+.app-header,
+.sidebar-brand {
+  height: 3.55rem;
+}
+
+.compact-mode .app-header {
+  height: 2.75rem;
+}
+
 /* vertically center all navbar-nav items (breadcrumb, hamburger, etc.) */
 .app-header .navbar-nav {
   align-items: center;

@@ -582,7 +582,7 @@ This code manages the many-to-[one|many] association field popup
                 jQuery('#field_widget_{{ id }}').html('{{ 'short_object_description_placeholder'|trans({}, 'SonataAdminBundle') }}');
 
                 {% if associationadmin.hasroute('edit') and associationadmin.hasAccess('edit') and btn_edit %}
-                    jQuery('#field_actions_{{ id }} a.btn-warning').addClass('d-none');
+                    jQuery('#field_actions_{{ id }} a.sonata-ba-edit-button').addClass('d-none');
                 {% endif %}
 
                 return;
@@ -620,7 +620,7 @@ This code manages the many-to-[one|many] association field popup
                     associationadmin.generateUrl('edit', {(associationadmin.idParameter) : 'OBJECT_ID'})
                 }}'.replace('OBJECT_ID', objectId);
 
-                jQuery('#field_actions_{{ id }} a.btn-warning').removeClass('d-none').attr('href', edit_button_url);
+                jQuery('#field_actions_{{ id }} a.sonata-ba-edit-button').removeClass('d-none').attr('href', edit_button_url);
             {% endif %}
         });
 
