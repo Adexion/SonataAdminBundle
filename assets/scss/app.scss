@@ -11,7 +11,7 @@
 // `--bs-btn-bg: <hex>`, not var(--bs-primary)), so it has to be set in Sass —
 // overriding --bs-primary at runtime leaves buttons, pagination and focus rings blue.
 $primary: #3d6b99;
-$input-focus-border-color: #7da3c4;
+$input-focus-border-color: #5b86b4;
 $info: $primary;
 $success: #2f7d5b;
 $danger: #b23b48;
@@ -40,7 +40,7 @@ $table-border-color: var(--bs-border-color-translucent);
 
 // forms
 $form-label-font-weight: 600;
-$input-placeholder-color: var(--bs-tertiary-color);
+$input-placeholder-color: var(--bs-secondary-color);
 $font-family-sans-serif: 'Source Sans Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
 // AdminLTE 4 compiled from source; it imports the Bootstrap 5 SCSS (peer dependency)
