@@ -1,0 +1,171 @@
+/*!
+ * This file is part of the Sonata Project package.
+ *
+ * (c) Thomas Rabaix <thomas.rabaix@sonata-project.org>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+@use 'sass:list';
+
+// Named colours next to primary/danger: .btn-*, .btn-outline-*, .bg-*, .text-*, .text-bg-*,
+// .badge-*, .label-*, .border-* (no alert-*, table-*, link-* or .text-opacity-*). They also replace the AdminLTE 2/3 .bg-* and .text-* aliases of the same name.
+
+// name: (fill, text on the fill, text emphasis in light mode, text emphasis in dark mode)
+// The emphasis shades keep 4.5:1 on the page, card and subtle backgrounds of their mode.
+$sonata-colors: (
+  'indigo': (
+    #5a55c9,
+    #fff,
+    #514db5,
+    #adaae4,
+  ),
+  'purple': (
+    #6f42c1,
+    #fff,
+    #693fb7,
+    #beaae3,
+  ),
+  'pink': (
+    #b8327f,
+    #fff,
+    #9c2b6c,
+    #dc99bf,
+  ),
+  'orange': (
+    #f08c1a,
+    #1f2328,
+    #905410,
+    #f29831,
+  ),
+  'yellow': (
+    #f5d547,
+    #1f2328,
+    #6e6020,
+    #f5d547,
+  ),
+  'brown': (
+    #7a4f2a,
+    #fff,
+    #7a4f2a,
+    #c3b09f,
+  ),
+  'lime': (
+    #a3d65c,
+    #1f2328,
+    #526b2e,
+    #a3d65c,
+  ),
+);
+
+:root,
+[data-bs-theme='light'] {
+  @each $name, $color in $sonata-colors {
+    $fill: list.nth($color, 1);
+
+    --bs-#{$name}: #{$fill};
+    --bs-#{$name}-rgb: #{to-rgb($fill)};
+    --bs-#{$name}-bg-subtle: #{tint-color($fill, 80%)};
+    --bs-#{$name}-border-subtle: #{tint-color($fill, 60%)};
+    --bs-#{$name}-text-emphasis: #{list.nth($color, 3)};
+  }
+}
+
+[data-bs-theme='dark'] {
+  @each $name, $color in $sonata-colors {
+    $fill: list.nth($color, 1);
+
+    --bs-#{$name}-bg-subtle: #{shade-color($fill, 80%)};
+    --bs-#{$name}-border-subtle: #{shade-color($fill, 40%)};
+    --bs-#{$name}-text-emphasis: #{list.nth($color, 4)};
+  }
+}
+
+@each $name, $color in $sonata-colors {
+  $fill: list.nth($color, 1);
+  $on: list.nth($color, 2);
+  $hover: if($on == #fff, shade-color($fill, 15%), tint-color($fill, 15%));
+  $active: if($on == #fff, shade-color($fill, 20%), tint-color($fill, 20%));
+
+  // Zero specificity, so that .bg-opacity-* and .border-opacity-* still apply
+  :where(.bg-#{$name}, .text-bg-#{$name}, .badge-#{$name}, .label-#{$name}) {
+    --bs-bg-opacity: 1;
+  }
+
+  // AdminLTE colours the info-box progress bar with these
+  .bg-#{$name},
+  .text-bg-#{$name} {
+    --lte-card-variant-bg: #{$fill};
+    --lte-card-variant-bg-rgb: #{to-rgb($fill)};
+    --lte-card-variant-color: #{$on};
+    --lte-card-variant-color-rgb: #{to-rgb($on)};
+  }
+
+  :where(.border-#{$name}) {
+    --bs-border-opacity: 1;
+  }
+
+  .bg-#{$name},
+  .text-bg-#{$name},
+  .badge-#{$name},
+  .label-#{$name} {
+    // the -rgb variables are comma separated, which rgb(... / a) cannot take
+    // stylelint-disable-next-line color-function-notation
+    background-color: rgba(var(--bs-#{$name}-rgb), var(--bs-bg-opacity, 1)) !important;
+    color: $on;
+  }
+
+  .text-bg-#{$name},
+  .badge-#{$name} {
+    color: $on !important;
+  }
+
+  // AdminLTE sets its own text colour on these
+  .info-box .info-box-icon.bg-#{$name},
+  .small-box.bg-#{$name} .small-box-footer {
+    color: $on;
+  }
+
+  .bg-#{$name}-subtle {
+    background-color: var(--bs-#{$name}-bg-subtle) !important;
+  }
+
+  .border-#{$name} {
+    // stylelint-disable-next-line color-function-notation
+    border-color: rgba(var(--bs-#{$name}-rgb), var(--bs-border-opacity)) !important;
+  }
+
+  .border-#{$name}-subtle {
+    border-color: var(--bs-#{$name}-border-subtle) !important;
+  }
+
+  .text-#{$name},
+  .text-#{$name}-emphasis {
+    color: var(--bs-#{$name}-text-emphasis) !important;
+  }
+
+  .btn-#{$name} {
+    @include button-variant(
+      $fill,
+      $fill,
+      $color: $on,
+      $hover-background: $hover,
+      $hover-border: $hover,
+      $hover-color: $on,
+      $active-background: $active,
+      $active-border: $active,
+      $active-color: $on,
+      $disabled-color: $on
+    );
+  }
+
+  .btn-outline-#{$name} {
+    @include button-outline-variant($fill, $color-hover: $on, $active-color: $on);
+
+    --bs-btn-color: var(--bs-#{$name}-text-emphasis);
+    --bs-btn-border-color: var(--bs-#{$name}-text-emphasis);
+    --bs-btn-disabled-color: var(--bs-#{$name}-text-emphasis);
+    --bs-btn-disabled-border-color: var(--bs-#{$name}-text-emphasis);
+  }
+}

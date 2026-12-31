@@ -336,32 +336,18 @@ div.sonata-filters-box .col-form-label {
   color: var(--bs-danger) !important;
 }
 
-.text-orange {
-  color: #fd7e14 !important;
-}
-
-.text-yellow {
-  color: var(--bs-warning) !important;
-}
-
 /* amber/orange are ~2:1 as text on light surfaces; dark scopes (page or sidebar) keep the bright ones */
-.text-warning,
-.text-yellow {
+.text-warning {
   &:not([data-bs-theme='dark'], [data-bs-theme='dark'] *) {
     color: color-mix(in srgb, var(--bs-warning) 62%, #000) !important;
   }
-}
-
-.text-orange:not([data-bs-theme='dark'], [data-bs-theme='dark'] *) {
-  color: color-mix(in srgb, #fd7e14 68%, #000) !important;
 }
 
 /* info-box icons: AdminLTE 4 does not set color on info-box-icon, relies on text-bg-* */
 .info-box .info-box-icon {
   color: #fff;
 
-  &.bg-warning,
-  &.bg-yellow {
+  &.bg-warning {
     color: #000;
   }
 }

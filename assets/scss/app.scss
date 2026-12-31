@@ -12,7 +12,10 @@
 // overriding --bs-primary at runtime leaves buttons, pagination and focus rings blue.
 $primary: #3d6b99;
 $input-focus-border-color: #5b86b4;
-$info: $primary;
+$info: #0e7490;
+
+// Bootstrap's 40% tint is just under 4.5:1 on the secondary surface of the dark mode
+$info-text-emphasis-dark: #7ab3c2;
 $success: #2f7d5b;
 $danger: #b23b48;
 $warning: #e3a73b;
@@ -88,3 +91,6 @@ $s2bs5-border-color: $gray-300;
 // NEXT_MAJOR: Remove this import.
 // @deprecated since sonata-project/admin-bundle 4.x and will be removed in 5.0.
 @import './compat';
+
+// last, so it wins over the utilities and legacy aliases above
+@import './colors';

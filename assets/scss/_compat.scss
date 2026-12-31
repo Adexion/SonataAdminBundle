@@ -200,8 +200,7 @@
 }
 
 // Biały tekst odznaki na żółtym tle ma kontrast ok. 2:1.
-.badge.bg-warning,
-.badge.bg-yellow {
+.badge.bg-warning {
   color: #000;
 }
 
@@ -323,11 +322,6 @@
   background-color: #f012be !important;
 }
 
-.bg-lime {
-  background-color: #01ff70 !important;
-  color: #000;
-}
-
 .bg-maroon {
   background-color: #d81b60 !important;
 }
@@ -338,15 +332,6 @@
 
 .bg-olive {
   background-color: #3d9970 !important;
-}
-
-.bg-orange {
-  background-color: #ff851b !important;
-}
-
-.bg-purple {
-  background-color: #6f42c1 !important;
-  color: #fff;
 }
 
 .bg-red {
@@ -373,13 +358,7 @@
   background-color: #20c997 !important;
 }
 
-.bg-yellow {
-  background-color: var(--bs-warning) !important;
-  color: #000;
-}
-
 // Light tiles need dark text also in the dark color mode
-.small-box.bg-yellow,
 .small-box.bg-warning {
   color: #000;
 }
@@ -649,10 +628,6 @@ div.radio {
 
 .navbar-right {
   margin-left: auto;
-}
-
-.text-purple {
-  color: #6f42c1 !important;
 }
 
 .text-light-blue {

@@ -3,7 +3,12 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Changed
+- `info` is teal (`#0e7490`) instead of a copy of `primary`; `.bg-yellow`, `.bg-orange` and `.bg-lime`
+  got new shades and `.bg-yellow` / `.text-yellow` no longer follow `warning`
+
 ### Added
+- Named colours `indigo`, `purple`, `pink`, `orange`, `yellow`, `brown` and `lime` (`assets/scss/_colors.scss`)
 - List filters under the column headers: `options.filter_position: column` or the filter option
   `sonata_position` (with `sonata_column`), adapted from `byteworks/sonata-theme-bundle` (MIT)
 
